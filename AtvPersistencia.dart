@@ -44,10 +44,11 @@ class _MemoriasScreenState extends State<MemoriasScreen> {
 
   Future<void> _gravar(Future<void> Function() operacao) async {
     if (_gravando) return;
+    final aoAlterar = widget.aoAlterar;
     setState(() => _gravando = true);
     try {
       await operacao();
-      widget.aoAlterar?.call();
+      aoAlterar?.call();
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

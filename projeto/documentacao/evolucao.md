@@ -1,5 +1,7 @@
 # Além das atividades
 
+Os caminhos de código e comandos deste guia partem de `projeto/aplicativo`. [Mapa do projeto](../../.github/README.md)
+
 Projeto Códice · Desenvolvimento para Dispositivos Móveis
 
 As atividades pedidas na disciplina (eventos, navegação, estado global com
@@ -12,14 +14,14 @@ NAVI que conversa, reage e aparece como uma personagem de verdade.
 
 | Recurso | O que faz | Onde está |
 | --- | --- | --- |
-| Conversa com IA local | A NAVI responde com um modelo de linguagem rodando no PC (Ollama + Gemma) | `lib/services/conversa_gemma.dart` |
-| Personalidade do NAVI | Nome, elemento, traços e gostos, salvos na conta, que o Gemma interpreta | `lib/models/perfil_navi.dart`, `lib/views/perfil_navi_tela.dart` |
-| Manter conectado | Com a opção marcada, o app reabre direto no NAVI da conta | `lib/controllers/sessao.dart` |
-| NAVI em 3D | Modelo VRM animado com three.js: respira, pisca, muda de expressão e mexe a boca | `navi_3d/src/`, `lib/widgets/navi_3d.dart` |
-| Animações do Mixamo | Aceita `.fbx` do Mixamo e converte para o esqueleto do VRM | `navi_3d/src/mixamo.js` |
+| Conversa com IA local | A NAVI responde com um modelo de linguagem rodando no PC (Ollama + Gemma) | `lib/funcionalidades/conversa/dados/conversa_gemma.dart` |
+| Personalidade do NAVI | Nome, elemento, traços e gostos, salvos na conta, que o Gemma interpreta | `lib/funcionalidades/navi/modelos/perfil_navi.dart`, `lib/funcionalidades/navi/apresentacao/perfil_navi_tela.dart` |
+| Manter conectado | Com a opção marcada, o app reabre direto no NAVI da conta | `lib/funcionalidades/conta/estado/sessao.dart` |
+| NAVI em 3D | Modelo VRM animado com three.js: respira, pisca, muda de expressão e mexe a boca | `../ferramentas/navi_3d/src/`, `lib/funcionalidades/navi/apresentacao/navi_3d.dart` |
+| Animações do Mixamo | Aceita `.fbx` do Mixamo e converte para o esqueleto do VRM | `../ferramentas/navi_3d/src/mixamo.js` |
 | 3D na web | A mesma NAVI 3D roda no navegador, além do Android e do iOS | `lib/widgets/navi_3d/` |
 | Pasta da apresentação | Carrega modelo e animações sem importar nada pela tela | `assets/navi_local/` |
-| Importar NAVI | Tela para trazer o `.vrm` e as animações para o app | `lib/views/importar_navi_tela.dart` |
+| Importar NAVI | Tela para trazer o `.vrm` e as animações para o app | `lib/funcionalidades/navi/apresentacao/importar_navi_tela.dart` |
 
 ## Conversa com a NAVI (Ollama + Gemma)
 
@@ -119,7 +121,7 @@ Detalhes de comportamento:
 
 O [Mixamo](https://www.mixamo.com) (Adobe) tem milhares de animações gratuitas
 de personagens, mas elas usam outro esqueleto (`mixamorig`) e outra pose de
-descanso. O arquivo `navi_3d/src/mixamo.js` faz a **conversão
+descanso. O arquivo `../ferramentas/navi_3d/src/mixamo.js` faz a **conversão
 (retargeting)** para o esqueleto humanoide do VRM:
 
 1. Lê o `.fbx` com o `FBXLoader` do three.js.
@@ -148,7 +150,7 @@ Mixamo: escolha a animação, **Download → Format: FBX Binary (.fbx)**,
 Para que a apresentação funcione no navegador (`flutter run -d edge`), o
 visualizador ganhou uma segunda implementação:
 
-- `lib/widgets/navi_3d/visualizador.dart` define a interface comum.
+- `lib/funcionalidades/navi/apresentacao/visualizador/visualizador.dart` define a interface comum.
 - `visualizador_io.dart` (celular) usa WebView e o servidor local.
 - `visualizador_web.dart` (navegador) usa um iframe e passa os arquivos como
   URL: do próprio app ou `blob:` para arquivos importados na aba.
@@ -194,10 +196,10 @@ Com `assets/navi_local/modelo.vrm` no lugar, a Frost aparece em 3D na Home
 segundos para carregar; até lá aparece só a barra de progresso. Sem nenhum
 modelo, o palco fica vazio, com um atalho para importar um `.vrm`.
 
-Para alterar o visualizador 3D (`navi_3d/src/`), gere o bundle de novo:
+Para alterar o visualizador 3D (`../ferramentas/navi_3d/src/`), gere o bundle de novo:
 
 ```powershell
-cd navi_3d
+cd ../ferramentas/navi_3d
 npm install
 npm run build
 ```

@@ -1,0 +1,89 @@
+# Do material de Mobile ao Códice
+
+A referência da equipe foi *Desenvolvimento para Dispositivos Móveis com Flutter* (Gracon Lima, IFRN-CNAT, 2026, 410 páginas). O projeto de exemplos `DDM-HIBRIDO-2026.2` mostra os mesmos conceitos aplicados a pequenos programas. A tabela usa a numeração das páginas do PDF e relaciona os temas à implementação do TCC.
+
+| Páginas do e-book | Conceito aproveitado | Aplicação no Códice |
+| --- | --- | --- |
+| 1–40 | Evolução do desenvolvimento móvel, restrições de hardware e ciclo da aplicação | O Diário permanece utilizável offline. Ao deixar a tela de leitura, o app para a voz e a escuta do movimento. O histórico de J2ME fornece o contexto para essas decisões. |
+| 41–66 | Desenvolvimento híbrido, ambiente, organização por funcionalidade | A entrada Flutter é compartilhada por Android e web. `lib/app` monta rotas e dependências, `core` concentra os elementos comuns e `funcionalidades` reúne cada parte do domínio. A decisão segue o exemplo `lib/exemplo_arquitetura` do ZIP. |
+| 67–117 | Dart, tipos, orientação a objetos, contratos e composição | `Memoria` representa um registro com identidade estável. O contrato `RepositorioMemorias` define as operações que o estado pode chamar. A implementação recebe uma fábrica de banco para permitir testes em arquivo temporário. |
+| 118–164 | Widgets, composição e ciclo de vida | O editor administra seus próprios campos. A lista cuida de apresentação e busca. O repositório cuida de SQL. Controladores, timers e assinaturas são liberados no ciclo de vida da tela. |
+| 165–207 | Layout adaptável, tema e consistência visual | `Moldura` adapta a navegação a telas grandes. Tema, cores e tipografia ficam em `core/temas`. O arquivo de memórias limita a largura de leitura, usa rolagem e acomoda etiquetas em várias linhas. |
+| 208–254 | Eventos, foco, validação, feedback e gestos | O editor oferece confirmação, validação e retorno após falhas. A busca aguarda uma pausa curta na digitação. Revisitar uma lembrança oferece botão, áudio e, em Android compatível, gesto opcional. |
+| 255–282 | Navegação, rotas, argumentos e pilhas | Cada aba conserva sua pilha. As rotas do Diário abrem o arquivo e a leitura. As de Encontros abrem a presença local, o detalhe do NAVI e a edição de apelido. |
+| 283–316 | Estado local e global | Rascunho, foco e campo de busca vivem na tela. Provider e `ChangeNotifier` mantêm o estado compartilhado entre Diário, Home e conversa. Os exemplos com BLoC e MobX serviram de comparação para manter uma única estratégia global. |
+| 317–350 | HTTP, JSON, Futures, serviços e separação MVC/Repository | A interface delega as chamadas a clientes de conta, NAVICity e Ollama. O exemplo `6) exemplos_comunicacao/3) MVC e Repository` orienta o limite entre estado e acesso aos dados. |
+| 351–373 | Persistência de segredos e criptografia | Token, identidade de assinatura e credencial da Iris passam pelo cofre. O acesso à conta usa JWT. A cidade verifica assinaturas Ed25519. O compilador escolhe o suporte de plataforma para o cofre web. |
+| 374–401 | Modelagem, persistência relacional e operações assíncronas | SQLite v2 armazena as memórias. A migração preserva IDs antigos, importa dados de preferências uma única vez e recupera falhas com uma transação. A busca parametrizada trata acentos na normalização e aceita símbolos como texto literal. |
+| 402–410 | Sensores, streams e comunicação com a plataforma | O acelerômetro permite sortear uma memória por movimento. A busca BLE anuncia um código temporário. As permissões são solicitadas ao iniciar o recurso e a busca termina ao sair ou atingir o tempo limite. |
+
+O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluetooth com um módulo HC-06. Para o produto, a notificação local virou o lembrete de escrita, o áudio virou leitura de memórias e a comunicação entre dois celulares usa BLE. As notificações remotas via Firebase e o protocolo serial do HC-06 pertencem a outros cenários do curso. O Códice usa seus próprios serviços de contas e cidade.
+
+## Percurso de uma memória
+
+| Etapa | O que verificar no código |
+| --- | --- |
+| Escrever | A tela calcula palavras, sugere etiquetas, pede confirmação e aguarda a gravação. [diario_tela.dart](../aplicativo/lib/funcionalidades/diario/apresentacao/diario_tela.dart) |
+| Compartilhar estado | As operações seguem a ordem recebida. O estado relê a base após a confirmação e emite a atualização que recalcula a idade. [estado_codice.dart](../aplicativo/lib/funcionalidades/diario/estado/estado_codice.dart) |
+| Persistir | O modelo converte texto, etiquetas e data. O repositório mapeia cada linha para um objeto. [memoria.dart](../aplicativo/lib/funcionalidades/diario/modelos/memoria.dart) · [memorias_sqlite.dart](../aplicativo/lib/funcionalidades/diario/dados/memorias_sqlite.dart) |
+| Administrar | A lista abre o diálogo de edição, exige confirmação para exclusão e busca em texto e etiquetas. [memorias_tela.dart](../aplicativo/lib/funcionalidades/diario/apresentacao/memorias_tela.dart) |
+| Relembrar | A tela de leitura usa a mesma coleção, a voz do dispositivo e o acelerômetro quando a pessoa ativa o gesto. [revisitar_memoria.dart](../aplicativo/lib/funcionalidades/diario/apresentacao/revisitar_memoria.dart) |
+
+## Dados e compatibilidade
+
+| Origem anterior | Comportamento na primeira abertura |
+| --- | --- |
+| Banco móvel `codice_memorias.db`, versão 1 | Conserva IDs e acrescenta a coluna `busca`, preenchida para os registros existentes. |
+| Lista JSON `codice.memorias` | Importa os registros em transação. Compara data, texto e etiquetas com os registros existentes e preserva a quantidade de repetições legítimas. A tabela `migracoes` evita a reimportação. |
+| Perfil e sessão em Android | O identificador de instalação do produto continua `br.edu.ifrn.codice`. A atualização precisa usar a mesma assinatura Android da instalação anterior. |
+| Aplicativo web | O SQLite roda em um worker e usa IndexedDB. Mudar protocolo, domínio, porta ou perfil do navegador muda a origem dos dados. |
+| Preferências de aparência e conversa | Lê o arquivo móvel legado `ajustes.json` quando necessário e passa a gravar em preferências disponíveis nas duas plataformas. |
+
+O banco de memórias é local à instalação e compartilhado pelos perfis usados nela. Isolamento por conta, exportação protegida do diário e persistência da simulação no servidor são decisões de evolução do TCC.
+
+## Verificação
+
+Dentro de `projeto/aplicativo`, `flutter test` executa a suíte sem exigir credenciais reais. O teste de migração cria um arquivo SQLite v1 temporário, simula um JSON inválido, repete a importação após a correção, busca, altera e reabre o banco. [Teste de migração e reabertura](../aplicativo/test/memorias_sqlite_test.dart)
+
+Para executar os testes Flutter que conversam com a cidade, inicie o servidor em um primeiro PowerShell na pasta `projeto/servicos/navicity`. Use uma credencial criada apenas para a instância de teste.
+
+```powershell
+$env:NAVICITY_ENDERECO = "127.0.0.1:8099"
+$env:NAVICITY_ADMIN_TOKEN = "credencial-local-de-teste"
+$env:NAVICITY_DADOS = Join-Path $env:TEMP "codice-navicity-teste"
+go run ./cmd/navicity-server
+```
+
+No segundo PowerShell, em `projeto/aplicativo`, execute a suíte com os mesmos dados.
+
+```powershell
+$env:NAVICITY_TESTE_URL = "http://127.0.0.1:8099"
+$env:NAVICITY_ADMIN_TOKEN = "credencial-local-de-teste"
+flutter test
+```
+
+Os testes de SQLite usam a biblioteca nativa do SQLite no computador. No Linux com Debian/Ubuntu, ela é disponibilizada pelo pacote `libsqlite3-dev`. As capturas de demonstração usam um servidor simulado. Para reproduzi-las, em `projeto/aplicativo`, defina `$env:CAPTURAS = "1"` e execute `flutter test --update-goldens test/capturas/capturas_test.dart`.
+
+### Recursos da versão web
+
+O repositório inclui `web/sqlite3.wasm` e `web/sqflite_sw.js`. O worker foi compilado do pacote `sqflite_common_ffi_web` 1.0.1, e o binário WASM corresponde ao `sqlite3` 2.9.4 fixado no projeto. Em uma atualização desses pacotes, execute o preparo indicativo abaixo na pasta do aplicativo e repita o teste de fechar e reabrir a página na mesma origem.
+
+```powershell
+dart run sqflite_common_ffi_web:setup --force --sqlite3-wasm-url=https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-2.9.4/sqlite3.wasm
+```
+
+### Demonstração em aparelho
+
+Com duas memórias confirmadas, abra **Revisitar memórias**, ative **Agitar para sortear** e confira que também é possível trocar de memória pelo botão. Teste a leitura com uma voz em português instalada. Para BLE, use dois Androids que suportem anúncio e varredura, ative o Bluetooth, abra a busca nos dois e compare os códigos. Para o lembrete, autorize a notificação, escolha um horário próximo e confira a entrega pelo sistema e a desativação nas configurações.
+
+## Origem da consolidação
+
+| Branch | Ponto integrado | Contribuição |
+| --- | --- | --- |
+| `main` | `6b7908b` | Fundação do app, identidade visual inicial e navegação. |
+| `Atividades` | `9a422ce` | Evolução didática, esquema SQLite anterior e acervo de entregas e relatórios. |
+| `dev` | `67b68b2` | Modularização, conversa com Gemma, personalização e visualização 3D. |
+| `remake-visual` | `6edcd54` | Interface, componentes, artes e temas. |
+| `servidor-navicity` | `4f0250b` | Serviço de cidade, integração com o app e suporte web. |
+
+O primeiro commit de consolidação liga os históricos de `main`, `Atividades` e `servidor-navicity`. Os commits de `dev` e `remake-visual` já pertenciam à ancestralidade da cidade. Os commits seguintes tratam uma responsabilidade por vez.

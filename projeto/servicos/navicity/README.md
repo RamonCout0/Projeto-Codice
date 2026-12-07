@@ -14,10 +14,10 @@ relação mudou. Quem transforma os fatos em frase é o Gemma, no celular.
 
 ## Rodando
 
-Go só roda no Docker (`./dgo`):
+A partir da raiz, use Go diretamente ou o atalho Docker `./dgo`.
 
 ```sh
-cd servidor
+cd projeto/servicos/navicity
 ./dgo vet ./... && ./dgo test ./...        # testes
 ./dgo run ./cmd/navicity-sim               # cidade no terminal, imprime os fatos
 cp env.exemplo .env                        # ajuste TAILSCALE_IP
@@ -110,20 +110,21 @@ para a IA narradora usar.
 
 ## App web (iPhone e qualquer navegador)
 
-O iPhone roda o Códice pelo navegador: `servidor/web/servir.mjs` entrega o build
+O iPhone roda o Códice pelo navegador: `projeto/servicos/navicity/web/servir.mjs` entrega o build
 web e repassa só `/api/chat` e `/api/tags` ao Ollama (o navegador não consegue
 falar direto com ele por causa do CORS). A API Go libera o CORS da rede do
 Tailscale; a API de login, as origens de `CODICE_ORIGENS`.
 
 ```sh
+cd projeto/aplicativo
 flutter build web --release --no-web-resources-cdn \
   --dart-define=CODICE_API_URL=http://100.x.y.z:8081 \
   --dart-define=NAVICITY_URL=http://100.x.y.z:8080 \
   --dart-define=OLLAMA_URL=http://100.x.y.z:8090
-CODICE_WEB_HOST=100.x.y.z node servidor/web/servir.mjs
+CODICE_WEB_HOST=100.x.y.z node ../servicos/navicity/web/servir.mjs
 ```
 
 No Safari do iPhone (com o Tailscale ligado) abra `http://100.x.y.z:8090` e use
-**Compartilhar → Adicionar à Tela de Início**. Limites do navegador: sem
-Bluetooth, e a página HTTP guarda o login no localStorage (não há cofre
-criptografado em HTTP).
+**Compartilhar → Adicionar à Tela de Início**.
+
+O encontro BLE é um recurso Android. Em uma página HTTP comum o cofre mantém os novos segredos em memória até fechar a aba. Para restaurar uma sessão web, sirva o aplicativo em HTTPS ou em localhost.

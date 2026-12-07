@@ -1,12 +1,14 @@
 # Implementação de Comunicação Segura
 
+Os comandos de Node partem da raiz do repositório. Os de Flutter partem de `projeto/aplicativo`. [Guia de execução](../../../.github/README.md)
+
 Projeto Códice · Desenvolvimento para Dispositivos Móveis
 
 Aaron Guerra Goldberg e Ramon Couto Santo
 
 ## O que foi adicionado
 
-Na branch `dev`, o cliente fica em `lib/services/api_codice.dart` e a tela em `lib/views/sessao_segura_tela.dart` (rota `/sessao`). Na tela inicial, **criar meu NAVI** abre o cadastro e **já tenho um códice** abre o login. Os dois têm **entrar sem conta**, para usar o restante do app sem a API. A lista de NAVIs consultada é fictícia.
+Na branch `main_atualizada`, o cliente fica em `lib/funcionalidades/conta/dados/api_codice.dart` e a tela em `lib/funcionalidades/conta/apresentacao/sessao_segura_tela.dart` (rota `/sessao`). Na tela inicial, **criar meu NAVI** abre o cadastro e **já tenho um códice** abre o login. Os dois têm **entrar sem conta**, para usar o restante do app sem a API. A lista de NAVIs consultada é fictícia.
 
 1. A pessoa cria a conta no próprio app: a tela envia usuário e senha em JSON para `POST /auth/registro`. A API guarda só o hash da senha e já devolve um JWT.
 2. Nas próximas vezes, a tela envia usuário e senha para `POST /auth/login`. A API confere os dados e devolve o JWT em `access_token`.
@@ -18,7 +20,7 @@ Na branch `dev`, o cliente fica em `lib/services/api_codice.dart` e a tela em `l
 
 | Situação | O que aparece no app |
 | --- | --- |
-| API local desligada | Mensagem pedindo para rodar `node api/servidor.mjs` |
+| API local desligada | Mensagem pedindo para rodar `node projeto/servicos/contas/servidor.mjs` |
 | Servidor remoto indisponível | Mensagem de indisponibilidade e opção de repetir a consulta |
 | Tempo limite de 8 segundos | Mensagem informando que a API demorou |
 | Usuário ou senha incorretos | Mensagem no formulário |
@@ -30,7 +32,7 @@ Na branch `dev`, o cliente fica em `lib/services/api_codice.dart` e a tela em `l
 
 ## Contas e senhas
 
-As contas ficam em `api/dados/usuarios.json`, que não vai para o Git. A senha nunca é guardada: a API usa **scrypt** com um sal aleatório de 16 bytes por conta e guarda só o sal e o hash. No login, o hash é recalculado e comparado em tempo constante (`timingSafeEqual`).
+As contas ficam em `projeto/servicos/contas/dados/usuarios.json`, que não vai para o Git. A senha nunca é guardada: a API usa **scrypt** com um sal aleatório de 16 bytes por conta e guarda só o sal e o hash. No login, o hash é recalculado e comparado em tempo constante (`timingSafeEqual`).
 
 Quando o usuário não existe, a API calcula o hash do mesmo jeito e responde a mesma mensagem de senha errada. Assim, a resposta não revela quais usuários existem.
 
@@ -40,7 +42,7 @@ Regras do cadastro, conferidas no app e de novo na API:
 - senha com 8 a 128 caracteres;
 - usuário repetido é recusado com `409`.
 
-O segredo que assina os JWT é gerado na primeira execução e guardado em `api/dados/segredo-jwt.txt`, também fora do Git. Com isso, as sessões continuam valendo se a API reiniciar. Quem preferir pode passar o segredo em `CODICE_JWT_SECRET`.
+O segredo que assina os JWT é gerado na primeira execução e guardado em `projeto/servicos/contas/dados/segredo-jwt.txt`, também fora do Git. Com isso, as sessões continuam valendo se a API reiniciar. Quem preferir pode passar o segredo em `CODICE_JWT_SECRET`.
 
 ## Por que usamos essas proteções
 
@@ -59,7 +61,7 @@ O pacote `Encrypt` ficou de fora porque o HTTPS já protege o caminho até o ser
 Com Node 20 ou superior, em dois terminais na raiz do repositório:
 
 ```powershell
-node api/servidor.mjs
+node projeto/servicos/contas/servidor.mjs
 ```
 
 ```powershell
@@ -82,7 +84,7 @@ flutter run -d emulator-5554
 
 ## Como rodar a API no GitHub Codespaces
 
-Para acessar de um celular de verdade, a API precisa de um endereço HTTPS. Abra um Codespace na branch `dev` e rode `node api/servidor.mjs` no terminal.
+Para acessar de um celular de verdade, a API precisa de um endereço HTTPS. Abra um Codespace na branch `main_atualizada` e rode `node projeto/servicos/contas/servidor.mjs` no terminal.
 
 Na aba **Ports**, adicione a porta **8080**. Deixe o protocolo da porta como **HTTP**, pois é assim que o proxy conversa com o Node local. Para que o celular acesse a API sem uma sessão do navegador no GitHub, marque a porta como **Public** e copie o endereço externo **HTTPS**. Use apenas contas de teste e os dados fictícios. Ao terminar, torne a porta privada ou pare o Codespace.
 
@@ -96,13 +98,13 @@ A API também lê do ambiente:
 | --- | --- |
 | `PORT` | porta (padrão 8080) |
 | `CODICE_TOKEN_TTL` | duração do token em segundos (padrão 900) |
-| `CODICE_DADOS` | pasta das contas e do segredo (padrão `api/dados`) |
+| `CODICE_DADOS` | pasta das contas e do segredo (padrão `projeto/servicos/contas/dados`) |
 | `CODICE_JWT_SECRET` | segredo do JWT, em vez do gerado automaticamente |
 | `CODICE_SENHA` | opcional: cria a conta de demonstração `aluno` com essa senha |
 | `CODICE_ORIGENS` | origens extras do app web liberadas no CORS |
 | `CODICE_TLS_CERT` / `CODICE_TLS_KEY` | arquivos PEM para subir HTTPS direto |
 
-Os testes do servidor rodam com `node --test api/servidor.test.mjs` (usam uma pasta temporária, sem tocar em `api/dados`). Os do cliente ficam em `test/api_codice_test.dart` (`flutter test`).
+Os testes do servidor rodam com `node --test projeto/servicos/contas/servidor.test.mjs` (usam uma pasta temporária, sem tocar em `projeto/servicos/contas/dados`). Os do cliente ficam em `test/api_codice_test.dart` (`flutter test`).
 
 ## Roteiro dos cinco prints
 
@@ -111,7 +113,7 @@ Os testes do servidor rodam com `node --test api/servidor.test.mjs` (usam uma pa
 | Login realizado | Crie a conta ou entre e capture a mensagem de sessão guardada, sem mostrar a senha. |
 | Sessão recuperada | Entre com **manter conectado** marcado, feche o app e abra de novo: ele vai direto para a Home e mostra o aviso de sessão recuperada. |
 | Consulta protegida | Capture a lista de NAVIs mostrando ID, nome e descrição. |
-| Sessão expirada | Reinicie a API com `$env:CODICE_TOKEN_TTL=15; node api/servidor.mjs`, saia da sessão, entre de novo, espere 15 segundos e toque em **Atualizar lista**. |
+| Sessão expirada | Reinicie a API com `$env:CODICE_TOKEN_TTL=15; node projeto/servicos/contas/servidor.mjs`, saia da sessão, entre de novo, espere 15 segundos e toque em **Atualizar lista**. |
 | Falha de comunicação | Entre de novo, pare a API com `Ctrl+C` e toque em **Atualizar lista**. |
 
 Guarde apenas prints das telas, sem mostrar senha, JWT ou segredo.

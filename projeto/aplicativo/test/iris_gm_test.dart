@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:codice_app/services/api_codice.dart' show FalhaApi;
-import 'package:codice_app/services/api_gm.dart';
-import 'package:codice_app/tema/tema.dart';
-import 'package:codice_app/views/iris_config_tela.dart';
+import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart' show FalhaApi;
+import 'package:codice_app/funcionalidades/navicity/dados/api_gm.dart';
+import 'package:codice_app/core/temas/tema.dart';
+import 'package:codice_app/funcionalidades/navicity/apresentacao/iris_config_tela.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

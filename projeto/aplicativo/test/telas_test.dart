@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:codice_app/app/raiz.dart';
-import 'package:codice_app/controllers/cidade_navi.dart';
-import 'package:codice_app/services/api_navicity.dart';
-import 'package:codice_app/widgets/foto_navi.dart';
+import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
+import 'package:codice_app/funcionalidades/navicity/dados/api_navicity.dart';
+import 'package:codice_app/funcionalidades/navi/apresentacao/foto_navi.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

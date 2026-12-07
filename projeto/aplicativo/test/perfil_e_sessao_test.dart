@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:codice_app/controllers/sessao.dart';
-import 'package:codice_app/models/lugar.dart';
-import 'package:codice_app/models/navi_encontrado.dart';
+import 'package:codice_app/funcionalidades/conta/estado/sessao.dart';
+import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
+import 'package:codice_app/funcionalidades/encontros/modelos/navi_encontrado.dart';
 import 'package:flutter/material.dart';
-import 'package:codice_app/models/memoria.dart';
-import 'package:codice_app/models/perfil_navi.dart';
-import 'package:codice_app/services/api_codice.dart';
-import 'package:codice_app/services/conversa_gemma.dart';
+import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
+import 'package:codice_app/funcionalidades/navi/modelos/perfil_navi.dart';
+import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart';
+import 'package:codice_app/funcionalidades/conversa/dados/conversa_gemma.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/moldura.dart';
 import 'package:codice_app/app/rotas.dart';
-import 'package:codice_app/models/ajustes.dart';
-import 'package:codice_app/tema/cores.dart';
-import 'package:codice_app/tema/tema.dart';
+import 'package:codice_app/funcionalidades/configuracoes/estado/ajustes.dart';
+import 'package:codice_app/core/temas/cores.dart';
+import 'package:codice_app/core/temas/tema.dart';
 
 /// Raiz visual do app. Também decide o tema (noturno ou claro): as cores são
 /// getters que olham `Cores.claro`, então, ao trocar, a árvore inteira é

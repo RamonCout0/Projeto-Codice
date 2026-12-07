@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:codice_app/models/mensagem.dart';
-import 'package:codice_app/services/conversa_gemma.dart';
-import 'package:codice_app/services/navi_3d/arquivos_navi.dart';
+import 'package:codice_app/funcionalidades/conversa/modelos/mensagem.dart';
+import 'package:codice_app/funcionalidades/conversa/dados/conversa_gemma.dart';
+import 'package:codice_app/funcionalidades/navi/dados/visualizador/arquivos_navi.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

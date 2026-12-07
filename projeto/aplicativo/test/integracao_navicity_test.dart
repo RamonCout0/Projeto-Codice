@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:codice_app/models/perfil_navi.dart';
-import 'package:codice_app/services/api_navicity.dart';
+import 'package:codice_app/funcionalidades/navi/modelos/perfil_navi.dart';
+import 'package:codice_app/funcionalidades/navicity/dados/api_navicity.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 

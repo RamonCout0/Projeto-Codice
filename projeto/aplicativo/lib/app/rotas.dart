@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:codice_app/models/lugar.dart';
-import 'package:codice_app/models/navi_encontrado.dart';
-import 'package:codice_app/views/app_shell.dart';
-import 'package:codice_app/views/boas_vindas_tela.dart';
-import 'package:codice_app/views/cidade/cidade_tela.dart';
-import 'package:codice_app/views/cidade/lugar_tela.dart';
-import 'package:codice_app/views/configuracoes_tela.dart';
-import 'package:codice_app/views/conversa/conversa_tela.dart';
-import 'package:codice_app/views/diario/diario_tela.dart';
-import 'package:codice_app/views/encontros/apelido_tela.dart';
-import 'package:codice_app/views/encontros/detalhe_navi_tela.dart';
-import 'package:codice_app/views/encontros/encontros_tela.dart';
-import 'package:codice_app/views/home/home_tela.dart';
-import 'package:codice_app/views/importar_navi_tela.dart';
-import 'package:codice_app/views/iris_config_tela.dart';
-import 'package:codice_app/views/perfil_navi_tela.dart';
-import 'package:codice_app/views/sessao_segura_tela.dart';
+import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
+import 'package:codice_app/funcionalidades/encontros/modelos/navi_encontrado.dart';
+import 'package:codice_app/app/app_shell.dart';
+import 'package:codice_app/funcionalidades/conta/apresentacao/boas_vindas_tela.dart';
+import 'package:codice_app/funcionalidades/navicity/apresentacao/cidade_tela.dart';
+import 'package:codice_app/funcionalidades/navicity/apresentacao/lugar_tela.dart';
+import 'package:codice_app/funcionalidades/configuracoes/apresentacao/configuracoes_tela.dart';
+import 'package:codice_app/funcionalidades/conversa/apresentacao/conversa_tela.dart';
+import 'package:codice_app/funcionalidades/diario/apresentacao/diario_tela.dart';
+import 'package:codice_app/funcionalidades/encontros/apresentacao/apelido_tela.dart';
+import 'package:codice_app/funcionalidades/encontros/apresentacao/detalhe_navi_tela.dart';
+import 'package:codice_app/funcionalidades/encontros/apresentacao/encontros_tela.dart';
+import 'package:codice_app/funcionalidades/inicio/apresentacao/home_tela.dart';
+import 'package:codice_app/funcionalidades/navi/apresentacao/importar_navi_tela.dart';
+import 'package:codice_app/funcionalidades/navicity/apresentacao/iris_config_tela.dart';
+import 'package:codice_app/funcionalidades/navi/apresentacao/perfil_navi_tela.dart';
+import 'package:codice_app/funcionalidades/conta/apresentacao/sessao_segura_tela.dart';
 
 abstract final class Rotas {
   // Pilha raiz.

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:codice_app/app/navegacao_abas.dart';
-import 'package:codice_app/controllers/cidade_navi.dart';
-import 'package:codice_app/controllers/sessao.dart';
+import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
+import 'package:codice_app/funcionalidades/conta/estado/sessao.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/codice_app.dart';
-import 'package:codice_app/controllers/estado_codice.dart';
-import 'package:codice_app/models/ajustes.dart';
-import 'package:codice_app/services/navi_3d/arquivos_navi.dart';
+import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
+import 'package:codice_app/funcionalidades/configuracoes/estado/ajustes.dart';
+import 'package:codice_app/funcionalidades/navi/dados/visualizador/arquivos_navi.dart';
 
 /// Estado global do app, disponível em todas as telas pelo Provider.
 class RaizCodice extends StatelessWidget {

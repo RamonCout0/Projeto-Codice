@@ -6,9 +6,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:codice_app/app/raiz.dart';
-import 'package:codice_app/controllers/cidade_navi.dart';
-import 'package:codice_app/models/ajustes.dart';
-import 'package:codice_app/services/api_navicity.dart';
+import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
+import 'package:codice_app/funcionalidades/configuracoes/estado/ajustes.dart';
+import 'package:codice_app/funcionalidades/navicity/dados/api_navicity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';

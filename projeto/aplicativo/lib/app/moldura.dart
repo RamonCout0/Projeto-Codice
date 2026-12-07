@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:codice_app/tema/cores.dart';
-import 'package:codice_app/widgets/icones.dart';
+import 'package:codice_app/core/temas/cores.dart';
+import 'package:codice_app/core/widgets/icones.dart';
 
 /// No celular não faz nada. Em tela larga (PC/projetor) desenha um
 /// "celular" no meio, para apresentar o app como ele fica no aparelho, e

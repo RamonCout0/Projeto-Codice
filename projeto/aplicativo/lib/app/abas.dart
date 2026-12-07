@@ -1,5 +1,5 @@
 import 'package:codice_app/app/rotas.dart';
-import 'package:codice_app/widgets/icones.dart';
+import 'package:codice_app/core/widgets/icones.dart';
 
 class Aba {
   final String nome;

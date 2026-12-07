@@ -1,7 +1,7 @@
-import 'package:codice_app/controllers/cidade_navi.dart';
-import 'package:codice_app/controllers/estado_codice.dart';
-import 'package:codice_app/models/memoria.dart';
-import 'package:codice_app/services/leitura_diario.dart';
+import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
+import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
+import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
+import 'package:codice_app/funcionalidades/diario/dominio/leitura_diario.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

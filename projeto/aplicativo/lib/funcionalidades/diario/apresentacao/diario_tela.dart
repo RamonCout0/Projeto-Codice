@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:codice_app/app/rotas.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -160,16 +161,23 @@ class _DiarioTelaState extends State<DiarioTela> {
     await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
 
-    final contradiz =
-        etiquetas.contains('emprego') &&
-        _memorias.any((m) => m.etiquetas.contains('emprego'));
+    final antiga = etiquetas.contains('emprego')
+        ? _memorias.where((m) => m.etiquetas.contains('emprego')).firstOrNull : null;
     final nova = Memoria(
       texto,
       etiquetas.isEmpty ? {'geral'} : etiquetas,
       DateTime.now(),
     );
+    try {
+      await _estado.guardarMemoria(nova);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _processando = false);
+      _avisar('Não consegui guardar. Seu texto continua aqui para tentar de novo.');
+      return;
+    }
+    if (!mounted) return;
     setState(() {
-      _estado.guardarMemoria(nova);
       _limparRascunho();
       _processando = false;
     });
@@ -186,11 +194,7 @@ class _DiarioTelaState extends State<DiarioTela> {
 
     // Se o fato novo bate de frente com um antigo, ela pergunta sozinha. A
     // pergunta fica guardada: se a pessoa sair daqui, a Home a mostra.
-    if (contradiz) {
-      final antiga = _memorias
-          .skip(1)
-          .where((m) => m.etiquetas.contains('emprego'))
-          .first;
+    if (antiga != null && _memorias.any((m) => m.id == antiga.id)) {
       _estado.perguntar(PerguntaPendente(antiga, 'emprego'));
       await Future.delayed(const Duration(milliseconds: 1400));
       if (!mounted) return;
@@ -210,7 +214,13 @@ class _DiarioTelaState extends State<DiarioTela> {
 
     final mudou = await perguntarContradicao(context, antiga);
     if (!mounted || mudou == null) return;
-    if (mudou) _estado.esquecerMemoria(antiga);
+    try {
+      if (mudou) await _estado.esquecerMemoria(antiga);
+    } catch (_) {
+      if (mounted) _avisar('Não consegui atualizar a memória. Tente novamente.');
+      return;
+    }
+    if (!mounted) return;
     _estado.encerrarPergunta();
     _falar(
       mudou
@@ -295,7 +305,7 @@ class _DiarioTelaState extends State<DiarioTela> {
     _abrirMemorias();
   }
 
-  void _abrirMemorias() => mostrarMemorias(context, _memorias);
+  void _abrirMemorias() => Navigator.of(context).pushNamed(Rotas.memorias);
 
   // ------------------------------------------------------------- etiquetas
 
@@ -336,6 +346,9 @@ class _DiarioTelaState extends State<DiarioTela> {
             ),
             children: [
               const CabecalhoAba('Diário'),
+              if (context.watch<EstadoCodice>().erro case final erro?)
+                ListTile(title: Text(erro), trailing: IconButton(tooltip: 'Tentar novamente',
+                  onPressed: _estado.carregar, icon: const Icon(Icons.refresh))),
               const SizedBox(height: 12),
               Row(
                 children: [

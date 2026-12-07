@@ -1,27 +1,54 @@
+import 'dart:convert';
+
 class Memoria {
+  const Memoria(this.texto, this.etiquetas, this.quando, {this.id});
+
+  final int? id;
   final String texto;
   final Set<String> etiquetas;
   final DateTime quando;
 
-  Memoria(this.texto, this.etiquetas, this.quando);
+  Memoria comId(int novoId) => Memoria(texto, etiquetas, quando, id: novoId);
+
+  String get busca => [texto, ...etiquetas].join('\n').toLowerCase();
+
+  Map<String, Object?> toMap() => {
+    if (id != null) 'id': id,
+    'texto': texto,
+    'etiquetas': jsonEncode(etiquetas.toList()),
+    'criada_em': quando.millisecondsSinceEpoch,
+    'busca': busca,
+  };
+
+  factory Memoria.fromMap(Map<String, Object?> linha) => Memoria(
+    linha['texto'] as String,
+    Set<String>.from(jsonDecode(linha['etiquetas'] as String) as List),
+    DateTime.fromMillisecondsSinceEpoch(linha['criada_em'] as int),
+    id: linha['id'] as int,
+  );
 
   Map<String, Object> toJson() => {
+    if (id != null) 'id': id!,
     'texto': texto,
     'etiquetas': etiquetas.toList(),
     'quando': quando.toIso8601String(),
   };
 
-  /// Null se o registro guardado estiver incompleto ou corrompido.
   static Memoria? fromJson(Object? dados) {
-    if (dados is Map &&
-        dados['texto'] is String &&
-        dados['etiquetas'] is List &&
-        dados['quando'] is String) {
-      final quando = DateTime.tryParse(dados['quando'] as String);
-      if (quando == null) return null;
-      return Memoria(dados['texto'] as String, {
-        for (final e in dados['etiquetas'] as List) e.toString(),
-      }, quando);
+    if (dados case {
+      'texto': String texto,
+      'etiquetas': List tags,
+      'quando': String data,
+    }) {
+      final quando = DateTime.tryParse(data);
+      if (quando != null && tags.every((v) => v is String)) {
+        return Memoria(
+          texto,
+          Set<String>.from(tags),
+          quando,
+          id: dados['id'] as int?,
+        );
+      }
     }
     return null;
   }

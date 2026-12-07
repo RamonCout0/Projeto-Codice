@@ -1,7 +1,7 @@
-import 'dart:convert';
+import '../dados/repositorio_memorias.dart';
+import '../dados/memorias_sqlite.dart';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
 
 /// Uma pergunta que a NAVI ainda quer fazer: duas memórias se contradizem.
@@ -20,7 +20,31 @@ class PerguntaPendente {
 /// ficam guardadas no aparelho, e a idade da NAVI cresce com elas (como diz
 /// a ideia do projeto: a idade é o conhecimento adquirido pela convivência).
 class EstadoCodice extends ChangeNotifier {
-  static const _chave = 'codice.memorias';
+  EstadoCodice({RepositorioMemorias? repositorio})
+    : _repositorio = repositorio ?? MemoriasSqlite();
+
+  final RepositorioMemorias _repositorio;
+  Future<void> _fila = Future.value();
+  bool _descartado = false;
+  String? erro;
+  int revisao = 0;
+
+  // Ordena leituras e gravações também quando duas telas agem juntas.
+  Future<T> _ordenar<T>(Future<T> Function() operacao) {
+    final proxima = _fila.then((_) => operacao());
+    _fila = proxima.then<void>((_) {}, onError: (Object _) {});
+    return proxima;
+  }
+
+  void _avisar() {
+    if (!_descartado) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _descartado = true;
+    super.dispose();
+  }
 
   /// A cada quantas memórias a NAVI faz aniversário.
   static const memoriasPorAno = 5;
@@ -43,54 +67,53 @@ class EstadoCodice extends ChangeNotifier {
       : 'adulta';
 
   /// 0 a 1: quanto falta para o próximo aniversário.
-  double get progressoIdade =>
-      idade >= idadeMaxima ? 1 : (_memorias.length % memoriasPorAno) / memoriasPorAno;
+  double get progressoIdade => idade >= idadeMaxima
+      ? 1
+      : (_memorias.length % memoriasPorAno) / memoriasPorAno;
 
-  int get faltamParaCrescer =>
-      idade >= idadeMaxima ? 0 : memoriasPorAno - (_memorias.length % memoriasPorAno);
+  int get faltamParaCrescer => idade >= idadeMaxima
+      ? 0
+      : memoriasPorAno - (_memorias.length % memoriasPorAno);
 
-  /// Lê as memórias guardadas no aparelho.
-  Future<void> carregar() async {
+  Future<void> _reler() async {
+    final atuais = await _repositorio.listar();
+    _memorias
+      ..clear()
+      ..addAll(atuais);
+    erro = null;
+    revisao++;
+    _avisar();
+  }
+
+  Future<void> carregar() => _ordenar(() async {
     try {
-      final prefs = await SharedPreferences.getInstance().timeout(const Duration(seconds: 2));
-      final texto = prefs.getString(_chave);
-      if (texto == null) return;
-      final dados = jsonDecode(texto);
-      if (dados is! List) return;
-      _memorias
-        ..clear()
-        ..addAll(dados.map(Memoria.fromJson).whereType<Memoria>());
-      notifyListeners();
+      await _reler();
     } catch (_) {
-      // Sem armazenamento (testes) ou dado corrompido: começa vazio.
+      erro = 'Não foi possível abrir o diário neste aparelho.';
+      _avisar();
     }
-  }
+  });
 
-  Future<void> _salvar() async {
-    try {
-      final prefs = await SharedPreferences.getInstance().timeout(const Duration(seconds: 2));
-      await prefs.setString(
-        _chave,
-        jsonEncode([for (final m in _memorias) m.toJson()]),
-      );
-    } catch (_) {
-      // Sem armazenamento: as memórias valem até fechar o app.
-    }
-  }
+  Future<List<Memoria>> buscar(String termo) =>
+      _ordenar(() => _repositorio.listar(busca: termo));
 
-  void guardarMemoria(Memoria memoria) {
-    _memorias.insert(0, memoria);
-    notifyListeners();
-    _salvar();
-  }
+  Future<Memoria> guardarMemoria(Memoria memoria) => _ordenar(() async {
+    final salva = await _repositorio.inserir(memoria);
+    await _reler();
+    return salva;
+  });
 
-  void esquecerMemoria(Memoria memoria) {
-    if (_memorias.remove(memoria)) {
-      if (_pergunta?.antiga == memoria) _pergunta = null;
-      notifyListeners();
-      _salvar();
-    }
-  }
+  Future<void> editarMemoria(Memoria memoria) => _ordenar(() async {
+    await _repositorio.atualizar(memoria);
+    if (_pergunta?.antiga.id == memoria.id) _pergunta = null;
+    await _reler();
+  });
+
+  Future<void> esquecerMemoria(Memoria memoria) => _ordenar(() async {
+    await _repositorio.excluir(memoria.id!);
+    if (_pergunta?.antiga.id == memoria.id) _pergunta = null;
+    await _reler();
+  });
 
   void perguntar(PerguntaPendente pergunta) {
     _pergunta = pergunta;

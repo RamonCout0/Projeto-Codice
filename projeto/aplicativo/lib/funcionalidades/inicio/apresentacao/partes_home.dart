@@ -84,7 +84,13 @@ class CartaoNovidade extends StatelessWidget {
     final estado = context.read<EstadoCodice>();
     final mudou = await perguntarContradicao(context, pergunta.antiga);
     if (!context.mounted || mudou == null) return;
-    if (mudou) estado.esquecerMemoria(pergunta.antiga);
+    try {
+      if (mudou) await estado.esquecerMemoria(pergunta.antiga);
+    } catch (_) {
+      if (context.mounted) avisar(context, 'Não consegui atualizar a memória.');
+      return;
+    }
+    if (!context.mounted) return;
     estado.encerrarPergunta();
     avisar(
       context,

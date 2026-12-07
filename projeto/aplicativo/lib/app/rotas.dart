@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../funcionalidades/diario/apresentacao/memorias_tela.dart';
+import '../funcionalidades/encontros/apresentacao/presenca_tela.dart';
 import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
 import 'package:codice_app/funcionalidades/encontros/modelos/navi_encontrado.dart';
 import 'package:codice_app/app/app_shell.dart';
@@ -36,6 +37,7 @@ abstract final class Rotas {
   static const cidade = '/cidade';
   static const lugar = '/cidade/lugar';
   static const encontros = '/encontros';
+  static const presenca = '/encontros/presenca';
   static const naviEncontrado = '/encontros/navi';
   static const apelido = '/encontros/apelido';
 
@@ -67,6 +69,7 @@ abstract final class Rotas {
       cidade => const CidadeTela(),
       lugar => LugarTela(lugar: args as Lugar),
       encontros => const EncontrosTela(),
+      presenca => const PresencaTela(),
       naviEncontrado => DetalheNaviTela(navi: args as NaviEncontrado),
       _ => null,
     };

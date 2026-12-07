@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../dados/presenca.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/rotas.dart';
 import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
@@ -36,6 +37,10 @@ class EncontrosTela extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
+                if (Presenca.disponivel)
+                  ListTile(leading: const Icon(Icons.bluetooth_searching), title: const Text('NAVIs por perto'),
+                    subtitle: const Text('Encontrar outro aparelho por Bluetooth'),
+                    onTap: () => Navigator.pushNamed(context, Rotas.presenca)),
                 if (cidade.situacao == null)
                   AvisoCidade(cidade)
                 else if (navis.isEmpty)

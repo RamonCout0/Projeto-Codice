@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'frost_assets.dart';
 import 'AtvComunicacaoSegura.dart';
+import 'AtvPersistencia.dart' show MemoriasScreen;
+import 'BancoMemorias.dart';
+import 'Memoria.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1774,16 +1777,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
 //   etiquetas ........ onTap (InkWell) marca/desmarca; "+" abre diálogo
 // ============================================================
 
-/// Uma entrada que a Frost aceitou guardar. Vive só na sessão: a
-/// atividade é sobre eventos, não sobre persistência.
-class Memoria {
-  final String texto;
-  final Set<String> etiquetas;
-  final DateTime quando;
-
-  Memoria(this.texto, this.etiquetas, this.quando);
-}
-
 /// Como a Frost está reagindo agora. Cada evento empurra um humor, e o
 /// humor decide a cor da borda e o ícone do balão — o feedback visual.
 enum Humor { esperando, lendo, curiosa, feliz, confusa, pensando }
@@ -1814,12 +1807,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
   final TextEditingController _texto = TextEditingController();
   final FocusNode _foco = FocusNode();
 
-  /// Começa com uma memória antiga de propósito: é ela que permite
-  /// demonstrar a contradição ("você mudou de emprego?").
-  final List<Memoria> _memorias = [
-    Memoria('Trabalho na livraria do centro.', {'emprego'},
-        DateTime(2026, 9, 1)),
-  ];
+  final _bancoMemorias = BancoMemorias.diario;
+  int? _totalMemorias;
+  bool _gerenciandoMemorias = false;
 
   final Set<String> _removidas = {}; // sugeridas que a pessoa recusou
   final Set<String> _extras = {}; // criadas à mão pelo "+"
@@ -1836,11 +1826,12 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   /// A pergunta da contradição ficou para depois porque a pessoa saiu
   /// do Diário antes dela aparecer (o IndexedStack mantém esta tela viva).
-  bool _contradicaoPendente = false;
+  Memoria? _contradicaoPendente;
 
   @override
   void initState() {
     super.initState();
+    _atualizarTotal();
     // Foco também é evento: a borda da página acende quando o campo
     // ganha foco e apaga quando perde.
     _foco.addListener(() {
@@ -1854,10 +1845,11 @@ class _DiaryScreenState extends State<DiaryScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_contradicaoPendente && Visibility.of(context)) {
-      _contradicaoPendente = false;
+    final antiga = _contradicaoPendente;
+    if (antiga != null && Visibility.of(context)) {
+      _contradicaoPendente = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _perguntarContradicao();
+        if (mounted) _perguntarContradicao(antiga);
       });
     }
   }
@@ -1873,7 +1865,8 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
   // ---------------------------------------------------------- estado lido
 
-  bool get _podeGuardar => _palavras >= minimoPalavras && !_processando;
+  bool get _podeGuardar =>
+      _palavras >= minimoPalavras && !_processando && !_gerenciandoMemorias;
 
   Set<String> get _detectadas {
     // Separa por qualquer coisa que não seja letra (inclui acentuadas).
@@ -1959,7 +1952,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
   void _aoDigitar(String valor) {
     final antes = _palavras;
     final agora = _contarPalavras(valor);
-    debugPrint('[Diário] onChanged → "$valor" ($agora palavras)');
+    debugPrint('[Diário] onChanged ($agora palavras)');
 
     setState(() {
       _palavras = agora;
@@ -2067,16 +2060,36 @@ class _DiaryScreenState extends State<DiaryScreen> {
     await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
 
-    final contradiz = etiquetas.contains('emprego') &&
-        _memorias.any((m) => m.etiquetas.contains('emprego'));
     final nova = Memoria(
       texto,
       etiquetas.isEmpty ? {'geral'} : etiquetas,
       DateTime.now(),
     );
+    Memoria? antiga;
+    late final int total;
+    try {
+      final memorias = await _bancoMemorias.listar();
+      if (etiquetas.contains('emprego')) {
+        for (final memoria in memorias) {
+          if (memoria.etiquetas.contains('emprego')) {
+            antiga = memoria;
+            break;
+          }
+        }
+      }
+      await _bancoMemorias.inserir(nova);
+      total = memorias.length + 1;
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _processando = false);
+      _falar('não consegui guardar. seu texto ainda está aqui.', Humor.pensando);
+      _avisar('Falha ao salvar no Diário. Tente novamente.');
+      return;
+    }
+    if (!mounted) return;
 
     setState(() {
-      _memorias.insert(0, nova);
+      _totalMemorias = total;
       final subiu = _conhecimento + 0.08;
       _conhecimento = subiu > 1 ? 1.0 : subiu;
       _texto.clear();
@@ -2087,7 +2100,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
     });
 
     _falar(
-      'guardei. agora eu sei ${_memorias.length} coisas sobre você.',
+      'guardei. agora eu sei $total coisas sobre você.',
       Humor.feliz,
     );
     _avisar(
@@ -2102,25 +2115,20 @@ class _DiaryScreenState extends State<DiaryScreen> {
 
     // Encadeamento automático: se o fato novo bate de frente com um
     // antigo, ela pergunta sozinha, sem ninguém apertar nada.
-    if (contradiz) {
+    if (antiga != null) {
       await Future.delayed(const Duration(milliseconds: 1400));
       if (!mounted) return;
       // Se a pessoa trocou de aba nesse meio-tempo, a pergunta espera ela
       // voltar (ver didChangeDependencies).
-      if (Visibility.of(context)) {
-        await _perguntarContradicao();
+      if (Visibility.of(context) && !_gerenciandoMemorias) {
+        await _perguntarContradicao(antiga);
       } else {
-        _contradicaoPendente = true;
+        _contradicaoPendente = antiga;
       }
     }
   }
 
-  Future<void> _perguntarContradicao() async {
-    // A memória nova está no índice 0; a antiga é a próxima de emprego.
-    final antigas =
-        _memorias.skip(1).where((m) => m.etiquetas.contains('emprego'));
-    if (antigas.isEmpty) return;
-    final antiga = antigas.first;
+  Future<void> _perguntarContradicao(Memoria antiga) async {
     _falar('espera... isso não bate com o que eu sabia.', Humor.confusa);
 
     final mudou = await showDialog<bool>(
@@ -2166,7 +2174,16 @@ class _DiaryScreenState extends State<DiaryScreen> {
     );
 
     if (!mounted || mudou == null) return;
-    if (mudou) setState(() => _memorias.remove(antiga));
+    if (mudou) {
+      try {
+        await _bancoMemorias.excluir(antiga.id!);
+      } catch (_) {
+        if (mounted) _avisar('Não foi possível excluir a memória antiga.');
+        return;
+      }
+      await _atualizarTotal();
+      if (!mounted) return;
+    }
     _falar(
       mudou
           ? 'anotado. troquei o que eu sabia.'
@@ -2272,43 +2289,36 @@ class _DiaryScreenState extends State<DiaryScreen> {
     _abrirMemorias();
   }
 
-  void _abrirMemorias() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: kPanel,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'o que a Frost sabe (${_memorias.length})',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 2),
-            const Text(
-              'só o que você confirmou.',
-              style: TextStyle(color: Color(0xFF8B8498), fontSize: 10),
-            ),
-            const SizedBox(height: 12),
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: _memorias.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (_, i) => _CartaoMemoria(_memorias[i]),
-              ),
-            ),
-          ],
+  Future<void> _atualizarTotal() async {
+    try {
+      final memorias = await _bancoMemorias.listar();
+      if (mounted) setState(() => _totalMemorias = memorias.length);
+    } catch (_) {
+      if (mounted) setState(() => _totalMemorias = null);
+    }
+  }
+
+  Future<void> _abrirMemorias() async {
+    if (_processando || _gerenciandoMemorias) return;
+    _gerenciandoMemorias = true;
+    try {
+      await Navigator.of(context, rootNavigator: true).push<void>(
+        MaterialPageRoute(
+          builder: (_) => MemoriasScreen(
+            banco: _bancoMemorias,
+            aoAlterar: _atualizarTotal,
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      _gerenciandoMemorias = false;
+    }
+    if (!mounted) return;
+    final antiga = _contradicaoPendente;
+    if (antiga != null && Visibility.of(context)) {
+      _contradicaoPendente = null;
+      await _perguntarContradicao(antiga);
+    }
   }
 
   // ------------------------------------------------------------ etiquetas
@@ -2450,7 +2460,9 @@ class _DiaryScreenState extends State<DiaryScreen> {
                 const Icon(Icons.bookmarks_outlined, color: kPurple, size: 13),
                 const SizedBox(width: 5),
                 Text(
-                  '${_memorias.length} memórias',
+                  _totalMemorias == null
+                      ? 'Ver memórias'
+                      : '$_totalMemorias memórias',
                   style: const TextStyle(
                     color: kPurple,
                     fontSize: 10,
@@ -2941,41 +2953,6 @@ class _Etiqueta extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _CartaoMemoria extends StatelessWidget {
-  final Memoria memoria;
-
-  const _CartaoMemoria(this.memoria);
-
-  @override
-  Widget build(BuildContext context) {
-    final q = memoria.quando;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1A1924),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFF302D3B)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            memoria.texto,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFFE4E0E9), fontSize: 12),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${memoria.etiquetas.join(' · ')}  ·  ${q.day}/${q.month}',
-            style: const TextStyle(color: kPurple2, fontSize: 9),
-          ),
-        ],
       ),
     );
   }

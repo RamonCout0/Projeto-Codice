@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'lembrete_diario.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
 import 'package:codice_app/funcionalidades/configuracoes/estado/ajustes.dart';
@@ -58,6 +60,7 @@ class _ConfiguracoesTelaState extends State<ConfiguracoesTela> {
             const TituloGrande('Configurações'),
             const SizedBox(height: 14),
             const _SecaoAparencia(),
+            if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) const LembreteDiario(),
             const SizedBox(height: 8),
             const Divider(),
             const SizedBox(height: 12),

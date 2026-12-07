@@ -8,9 +8,31 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private val presenca by lazy { PresencaBle(this) }
 
+    private var respostaLembrete: MethodChannel.Result? = null
+    private var minutosLembrete = -1
+
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         val canais = engine.dartExecutor.binaryMessenger
+        MethodChannel(canais, "codice/lembrete").setMethodCallHandler { chamada, resultado ->
+            when (chamada.method) {
+                "horario" -> resultado.success(LembreteDiario.horario(this))
+                "configurar" -> {
+                    val minutos = chamada.arguments as? Int
+                    if (minutos == null || minutos !in -1..1439) {
+                        resultado.error("horario", "Horário inválido.", null)
+                    } else if (minutos == -1 || LembreteDiario.permitido(this)) {
+                        LembreteDiario.configurar(this, minutos)
+                        resultado.success(true)
+                    } else if (android.os.Build.VERSION.SDK_INT >= 33 && respostaLembrete == null) {
+                        respostaLembrete = resultado
+                        minutosLembrete = minutos
+                        requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 7414)
+                    } else resultado.success(false)
+                }
+                else -> resultado.notImplemented()
+            }
+        }
         EventChannel(canais, "codice/presenca/eventos").setStreamHandler(presenca)
         MethodChannel(canais, "codice/presenca").setMethodCallHandler { chamada, resultado ->
             if (chamada.method == "pedirPermissao") presenca.pedirPermissao(resultado)
@@ -21,6 +43,12 @@ class MainActivity : FlutterActivity() {
     override fun onRequestPermissionsResult(codigo: Int, nomes: Array<out String>, resultados: IntArray) {
         super.onRequestPermissionsResult(codigo, nomes, resultados)
         if (codigo == 7413) presenca.recebeuPermissao()
+        if (codigo == 7414) {
+            val permitido = LembreteDiario.permitido(this)
+            if (permitido) LembreteDiario.configurar(this, minutosLembrete)
+            respostaLembrete?.success(permitido)
+            respostaLembrete = null
+        }
     }
 
     override fun onStop() {

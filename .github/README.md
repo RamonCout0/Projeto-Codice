@@ -12,7 +12,7 @@ Capturas do Códice em tema noturno. O Diário foi fotografado durante o teste n
 
 ## Como experimentar no Windows
 
-Instale o Flutter e o Android Studio com o Android SDK. Inicie um emulador pelo **Device Manager** ou conecte um Android com depuração USB. No PowerShell, execute o bloco a partir da pasta em que deseja baixar o projeto.
+Instale o Flutter e o Android Studio com o Android SDK. A compilação foi verificada com Flutter 3.50.2, Dart 3.14.2 e JDK 21. O guia técnico lista os componentes usados no Android. Inicie um emulador pelo **Device Manager** ou conecte um Android com depuração USB. No PowerShell, execute o bloco a partir da pasta em que deseja baixar o projeto.
 
 ```powershell
 git clone --branch main_atualizada https://github.com/RamonCout0/Projeto-Codice.git

@@ -66,6 +66,12 @@ flutter test
 
 Os testes de SQLite usam a biblioteca nativa do SQLite no computador. No Linux com Debian/Ubuntu, ela é disponibilizada pelo pacote `libsqlite3-dev`. As capturas de demonstração usam um servidor simulado. Para reproduzi-las, em `projeto/aplicativo`, defina `$env:CAPTURAS = "1"` e execute `flutter test --update-goldens test/capturas/capturas_test.dart`.
 
+### Compilação Android
+
+O APK de depuração foi gerado no Flutter 3.50.2 com JDK 21 e teve sua assinatura verificada com `apksigner`. O pacote é `br.edu.ifrn.codice` e a entrada é `MainActivity`. O projeto usa a plataforma Android 36. No ambiente de verificação também estavam instalados a plataforma 35 para o plugin JNI, o NDK 28.2.13676358 e o CMake 3.22.1. No Windows, esses componentes ficam em **Android Studio → SDK Manager**. Se o Flutter solicitar a aceitação das licenças, execute `flutter doctor --android-licenses`.
+
+No perfil de depuração, o plugin de leitura em voz alta `flutter_tts` ainda gera um aviso sobre a futura migração do plugin Kotlin. A verificação do APK abrangeu o empacotamento e a assinatura. Os passos de demonstração em aparelho abaixo cobrem o comportamento do Bluetooth, da voz, do movimento e das notificações físicas.
+
 ### Recursos da versão web
 
 O repositório inclui `web/sqlite3.wasm` e `web/sqflite_sw.js`. O worker foi compilado do pacote `sqflite_common_ffi_web` 1.0.1, e o binário WASM corresponde ao `sqlite3` 2.9.4 fixado no projeto. Em uma atualização desses pacotes, execute o preparo indicativo abaixo na pasta do aplicativo e repita o teste de fechar e reabrir a página na mesma origem.

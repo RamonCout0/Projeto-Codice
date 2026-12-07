@@ -1,3 +1,5 @@
+import '../../../core/seguranca/cofre.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/rotas.dart';
@@ -32,7 +34,7 @@ class _SessaoSeguraTelaState extends State<SessaoSeguraTela> {
   late bool _criandoConta = widget.criarConta;
 
   /// "manter conectado": guarda o token e abre direto na Home depois.
-  bool _manter = true;
+  bool _manter = Cofre.podePersistirSegredos;
   List<NaviDaApi>? _navis;
   String? _aviso;
   String? _erro;
@@ -79,7 +81,8 @@ class _SessaoSeguraTelaState extends State<SessaoSeguraTela> {
   Future<void> _sair(String mensagem) async {
     if (!mounted) return;
     _consultando = false;
-    _criandoConta = false; // quem sai (ou expira) já tem conta: volta a "Entrar"
+    _criandoConta =
+        false; // quem sai (ou expira) já tem conta: volta a "Entrar"
     _navis = null;
     _aviso = null;
     _limpezaPendente = true;
@@ -128,10 +131,12 @@ class _SessaoSeguraTelaState extends State<SessaoSeguraTela> {
   /// Conta nova (ou sem NAVI ainda): primeiro cria a personalidade.
   void _irParaOCodice() => _sessao.temNavi
       ? Navigator.of(context).pushReplacementNamed(Rotas.app)
-      : Navigator.of(context).pushReplacementNamed(Rotas.perfil, arguments: true);
+      : Navigator.of(context)
+            .pushReplacementNamed(Rotas.perfil, arguments: true);
 
   /// "entrar sem conta" não usa a API.
-  void _entrarSemConta() => Navigator.of(context).pushReplacementNamed(Rotas.app);
+  void _entrarSemConta() =>
+      Navigator.of(context).pushReplacementNamed(Rotas.app);
 
   String? _obrigatorio(String? valor) =>
       valor == null || valor.trim().isEmpty ? 'Preencha este campo.' : null;
@@ -202,7 +207,11 @@ class _SessaoSeguraTelaState extends State<SessaoSeguraTela> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
                     children: [
-                      IconeCodice(Ic.checkCirculo, size: 16, color: Cores.verde),
+                      IconeCodice(
+                        Ic.checkCirculo,
+                        size: 16,
+                        color: Cores.verde,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(child: Text(_aviso!, style: Estilos.corpo)),
                     ],
@@ -213,7 +222,9 @@ class _SessaoSeguraTelaState extends State<SessaoSeguraTela> {
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
                     _erro!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
               if (_ocupado)
@@ -330,14 +341,20 @@ class _SessaoSeguraTelaState extends State<SessaoSeguraTela> {
                       const SizedBox(height: 8),
                       CheckboxListTile(
                         value: _manter,
-                        onChanged: (v) => setState(() => _manter = v ?? false),
+                        onChanged: Cofre.podePersistirSegredos
+                            ? (v) => setState(() => _manter = v ?? false)
+                            : null,
                         contentPadding: EdgeInsets.zero,
                         controlAffinity: ListTileControlAffinity.leading,
                         dense: true,
                         title: const Text('manter conectado'),
-                        subtitle: const Text(
-                          'abre direto no seu NAVI da próxima vez',
-                        ),
+                        subtitle: Cofre.podePersistirSegredos
+                            ? const Text(
+                                'abre direto no seu NAVI da próxima vez',
+                              )
+                            : const Text(
+                                'Em HTTP, a sessão dura enquanto esta aba estiver aberta.',
+                              ),
                       ),
                       const SizedBox(height: 12),
                       FilledButton(
@@ -372,7 +389,11 @@ class _Cabecalho extends StatelessWidget {
   final Ic icone;
   final String titulo;
   final String texto;
-  const _Cabecalho({required this.icone, required this.titulo, required this.texto});
+  const _Cabecalho({
+    required this.icone,
+    required this.titulo,
+    required this.texto,
+  });
 
   @override
   Widget build(BuildContext context) {

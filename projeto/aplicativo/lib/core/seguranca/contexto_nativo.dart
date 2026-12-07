@@ -1,0 +1,1 @@
+bool get permiteCofre => true;

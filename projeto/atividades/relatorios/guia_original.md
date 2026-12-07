@@ -81,7 +81,7 @@ A atividade integra login JWT e consulta protegida à versão principal com Prov
 
 - [Atividade de comunicação segura](COMUNICACAO_SEGURA.md)
 - [Relatório da atividade](Relatorio_Comunicacao_Segura.pdf)
-- [Dependências do Flutter](pubspec.yaml)
+- [Dependências do Flutter](../pubspec.yaml)
 
 ## Persistência local
 
@@ -89,4 +89,4 @@ O Diário salva as memórias da Frost em SQLite. A tela de memórias permite
 inserir, listar, editar, excluir e buscar no texto dos registros.
 
 - [Relatório e roteiro da atividade](PERSISTENCIA.md)
-- [Demonstração independente](AtvPersistencia.dart)
+- [Demonstração independente](../lib/persistencia/AtvPersistencia.dart)

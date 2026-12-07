@@ -20,10 +20,10 @@ O pacote `sqflite` abre o arquivo no diretório de bancos do aplicativo. No prim
 | `etiquetas` | TEXT | As etiquetas serializadas em uma lista JSON. |
 | `criada_em` | INTEGER | Data e hora da criação em milissegundos desde a época Unix. |
 
-- [Memoria.dart](Memoria.dart) representa o registro. `toMap()` prepara os dados para salvar e `fromMap()` reconstrói o objeto a partir da linha do banco.
-- [BancoMemorias.dart](BancoMemorias.dart) abre o SQLite e executa o CRUD com `Future`, `async` e `await`. A lista vem das memórias mais recentes para as mais antigas. A edição preserva o ID e a data de criação, e a exclusão pede confirmação na tela.
-- [AtvPersistencia.dart](AtvPersistencia.dart) é a tela de gerenciamento e também pode rodar sozinha. A busca usa a expressão SQL `instr(lower(texto), lower(?)) > 0`. O termo entra como parâmetro e o SQLite devolve apenas as linhas que contêm o trecho digitado. A conversão de maiúsculas e minúsculas do SQLite padrão cobre ASCII. Para letras acentuadas, digite com a mesma capitalização do registro.
-- [AtvNavegacao_provider.dart](AtvNavegacao_provider.dart) integra a persistência ao Diário do app principal, iniciado por [main.dart](main.dart).
+- [Memoria.dart](../lib/persistencia/Memoria.dart) representa o registro. `toMap()` prepara os dados para salvar e `fromMap()` reconstrói o objeto a partir da linha do banco.
+- [BancoMemorias.dart](../lib/persistencia/BancoMemorias.dart) abre o SQLite e executa o CRUD com `Future`, `async` e `await`. A lista vem das memórias mais recentes para as mais antigas. A edição preserva o ID e a data de criação, e a exclusão pede confirmação na tela.
+- [AtvPersistencia.dart](../lib/persistencia/AtvPersistencia.dart) é a tela de gerenciamento e também pode rodar sozinha. A busca usa a expressão SQL `instr(lower(texto), lower(?)) > 0`. O termo entra como parâmetro e o SQLite devolve apenas as linhas que contêm o trecho digitado. A conversão de maiúsculas e minúsculas do SQLite padrão cobre ASCII. Para letras acentuadas, digite com a mesma capitalização do registro.
+- [AtvNavegacao_provider.dart](../lib/integracao/AtvNavegacao_provider.dart) integra a persistência ao Diário do app principal, iniciado por [main.dart](../lib/main.dart).
 
 O app principal usa `codice_memorias.db` e insere o exemplo da livraria somente na criação do banco. A demonstração usa `codice_memorias_demo.db` e começa vazia na primeira execução. Os bancos são independentes.
 
@@ -34,7 +34,7 @@ Na raiz do repositório, com o emulador ligado:
 ```powershell
 flutter pub get
 flutter devices
-flutter run -d emulator-5554 -t AtvPersistencia.dart
+flutter run -d emulator-5554 -t lib/persistencia/AtvPersistencia.dart
 ```
 
 Troque `emulator-5554` pelo ID listado no seu PC. A demo roda localmente, sem API e sem login. Para ver a integração, inicie `main.dart` com a URL HTTPS da API e siga o [roteiro de comunicação segura](COMUNICACAO_SEGURA.md) até abrir o Diário.

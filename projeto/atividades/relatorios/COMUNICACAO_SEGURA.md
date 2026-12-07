@@ -41,7 +41,7 @@ read -rsp "Senha de teste para o usuário aluno: " CODICE_SENHA
 echo
 export CODICE_SENHA
 export CODICE_JWT_SECRET="$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("hex"))')"
-node api/servidor.mjs
+node comunicacao/api/servidor.mjs
 ```
 
 Na aba **Ports**, adicione a porta **8080**. Deixe o protocolo da porta como **HTTP**, pois é assim que o proxy conversa com o Node local. Para que o emulador acesse a API sem uma sessão do navegador no GitHub, marque a porta como **Public** e copie o endereço externo **HTTPS**. Use apenas a conta com senha de demonstração e os dados fictícios. Se o GitHub impedir a porta pública, use uma hospedagem HTTPS que você possa acessar. Ao terminar, torne a porta privada ou pare o Codespace.
@@ -55,12 +55,12 @@ Na raiz do repositório, com o emulador aberto e JDK 17 configurado no Flutter:
 ```powershell
 flutter pub get
 flutter devices
-flutter run -d emulator-5554 -t main.dart --dart-define=CODICE_API_URL=https://SEU-ENDERECO
+flutter run -d emulator-5554 -t lib/main.dart --dart-define=CODICE_API_URL=https://SEU-ENDERECO
 ```
 
 Troque o endereço de exemplo pelo HTTPS da porta e o ID do emulador se necessário. Na tela inicial, toque em **já tenho um códice** e entre como **aluno**, com a senha definida no terminal. Depois da lista, **Ir para o Códice** abre o restante do app.
 
-Os testes do servidor podem ser rodados separadamente com `node --test api/servidor.test.mjs`.
+Os testes do servidor podem ser rodados separadamente com `node --test comunicacao/api/servidor.test.mjs`.
 
 ## Roteiro dos cinco prints
 
@@ -69,7 +69,7 @@ Os testes do servidor podem ser rodados separadamente com `node --test api/servi
 | Login realizado | Entre e capture a mensagem de login realizado sem mostrar a senha. |
 | Sessão recuperada | Feche o app, abra novamente, toque em **já tenho um códice** e capture o aviso de sessão recuperada. |
 | Consulta protegida | Capture a lista de NAVIs mostrando ID, nome e descrição. |
-| Sessão expirada | Reinicie a API com `CODICE_TOKEN_TTL=15 node api/servidor.mjs`, faça login novamente, espere 15 segundos e toque em **Atualizar lista**. |
+| Sessão expirada | Reinicie a API com `CODICE_TOKEN_TTL=15 node comunicacao/api/servidor.mjs`, faça login novamente, espere 15 segundos e toque em **Atualizar lista**. |
 | Falha de comunicação | Entre de novo, pare a API com `Ctrl+C` no Codespaces e toque em **Atualizar lista**. |
 
 Na reprodução da expiração, saia da sessão antes do novo login para receber um token com a duração curta. Guarde apenas prints das telas, sem mostrar senha, JWT ou segredo.

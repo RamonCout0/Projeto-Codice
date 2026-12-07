@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:codice_app/funcionalidades/conta/estado/sessao.dart';
 import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
 import 'package:codice_app/funcionalidades/encontros/modelos/navi_encontrado.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
 import 'package:codice_app/funcionalidades/navi/modelos/perfil_navi.dart';
 import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart';

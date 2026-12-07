@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/funcionalidades/navi/modelos/perfil_navi.dart';
 import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart' show FalhaApi;
 import 'package:codice_app/funcionalidades/navicity/dados/api_gm.dart';

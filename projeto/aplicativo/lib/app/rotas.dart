@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../funcionalidades/diario/apresentacao/memorias_tela.dart';
 import '../funcionalidades/diario/apresentacao/revisitar_memoria.dart';
 import '../funcionalidades/encontros/apresentacao/presenca_tela.dart';

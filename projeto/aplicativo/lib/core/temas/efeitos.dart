@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/core/temas/cores.dart';
 
 /// Profundidade do visual: sombras e brilhos reaproveitados pelas telas. Os

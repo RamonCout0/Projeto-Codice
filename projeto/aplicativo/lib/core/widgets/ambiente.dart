@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/core/temas/cores.dart';
 
 /// Fundo das telas principais: a cor de fundo do tema com dois clarões

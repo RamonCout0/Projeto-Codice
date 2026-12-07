@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/core/temas/cores.dart';
 
 /// Tipografia e medidas repetidas pelas telas. A escala foi aumentada em

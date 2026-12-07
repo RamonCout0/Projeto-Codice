@@ -1,5 +1,5 @@
 import 'dart:ui' show PlatformDispatcher;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/moldura.dart';
 import 'package:codice_app/app/rotas.dart';
@@ -56,6 +56,9 @@ class _CodiceAppState extends State<CodiceApp> with WidgetsBindingObserver {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Códice',
+      locale: const Locale('pt', 'BR'),
+      supportedLocales: const [Locale('pt', 'BR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: criarTema(),
       // A moldura embrulha o Navigator: diálogos e SnackBars ficam dentro
       // do "celular" quando o app roda no PC.

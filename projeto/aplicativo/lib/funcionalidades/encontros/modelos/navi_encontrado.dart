@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Um NAVI que o do usuário conheceu na cidade. Tudo aqui vem dos fatos
 /// que a NAVICity entrega; nada é escrito à mão.

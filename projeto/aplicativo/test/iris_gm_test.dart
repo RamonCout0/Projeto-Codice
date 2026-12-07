@@ -5,7 +5,7 @@ import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart' show Fal
 import 'package:codice_app/funcionalidades/navicity/dados/api_gm.dart';
 import 'package:codice_app/core/temas/tema.dart';
 import 'package:codice_app/funcionalidades/navicity/apresentacao/iris_config_tela.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;

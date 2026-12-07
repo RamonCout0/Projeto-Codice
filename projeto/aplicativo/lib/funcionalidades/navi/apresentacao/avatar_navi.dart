@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/funcionalidades/conta/estado/sessao.dart';
 import 'package:codice_app/funcionalidades/navi/modelos/humor.dart';

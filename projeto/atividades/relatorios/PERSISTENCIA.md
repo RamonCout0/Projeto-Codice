@@ -1,6 +1,7 @@
 # Implementação de Persistência
 
-Projeto Códice · Desenvolvimento para Dispositivos Móveis  
+Projeto Códice · Desenvolvimento para Dispositivos Móveis
+
 Aaron Guerra Goldberg e Ramon Couto Santo
 
 ## Funcionalidade e justificativa

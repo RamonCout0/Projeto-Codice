@@ -14,7 +14,7 @@ A referência da equipe foi *Desenvolvimento para Dispositivos Móveis com Flutt
 | 283–316 | Estado local e global | Rascunho, foco e campo de busca vivem na tela. Provider e `ChangeNotifier` mantêm o estado compartilhado entre Diário, Home e conversa. Os exemplos com BLoC e MobX serviram de comparação para manter uma única estratégia global. |
 | 317–350 | HTTP, JSON, Futures, serviços e separação MVC/Repository | A interface delega as chamadas a clientes de conta, NAVICity e Ollama. O exemplo `6) exemplos_comunicacao/3) MVC e Repository` orienta o limite entre estado e acesso aos dados. |
 | 351–373 | Persistência de segredos e criptografia | Token, identidade de assinatura e credencial da Iris passam pelo cofre. O acesso à conta usa JWT. A cidade verifica assinaturas Ed25519. O compilador escolhe o suporte de plataforma para o cofre web. |
-| 374–401 | Modelagem, persistência relacional e operações assíncronas | SQLite v2 armazena as memórias. A migração preserva IDs antigos, importa dados de preferências uma única vez e recupera falhas com uma transação. A busca parametrizada trata acentos na normalização e aceita símbolos como texto literal. |
+| 374–401 | Modelagem, persistência relacional e operações assíncronas | SQLite v2 armazena as memórias. A migração preserva IDs antigos, importa dados de preferências uma única vez e recupera falhas com uma transação. A busca parametrizada preserva acentos, ignora maiúsculas e minúsculas e aceita símbolos como texto literal. |
 | 402–410 | Sensores, streams e comunicação com a plataforma | O acelerômetro permite sortear uma memória por movimento. A busca BLE anuncia um código temporário. As permissões são solicitadas ao iniciar o recurso e a busca termina ao sair ou atingir o tempo limite. |
 
 O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluetooth com um módulo HC-06. Para o produto, a notificação local virou o lembrete de escrita, o áudio virou leitura de memórias e a comunicação entre dois celulares usa BLE. As notificações remotas via Firebase e o protocolo serial do HC-06 pertencem a outros cenários do curso. O Códice usa seus próprios serviços de contas e cidade.
@@ -42,6 +42,8 @@ O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluet
 O banco de memórias é local à instalação e compartilhado pelos perfis usados nela. Isolamento por conta, exportação protegida do diário e persistência da simulação no servidor são decisões de evolução do TCC.
 
 ## Verificação
+
+Na consolidação, o analisador do Flutter 3.50.2 terminou sem apontamentos. Passaram 40 testes Flutter com o servidor Go ativo e 12 testes Node das duas versões da API de contas. A suíte do Go também passou. No Chromium, a equipe consegue reproduzir o fluxo de criar uma memória, fechar a página, voltar à mesma origem, buscar o registro, editar e excluir. A compilação web de distribuição inclui o worker e o SQLite WASM. O empacotamento do visualizador 3D também reproduziu o arquivo JavaScript distribuído com o app.
 
 Dentro de `projeto/aplicativo`, `flutter test` executa a suíte sem exigir credenciais reais. O teste de migração cria um arquivo SQLite v1 temporário, simula um JSON inválido, repete a importação após a correção, busca, altera e reabre o banco. [Teste de migração e reabertura](../aplicativo/test/memorias_sqlite_test.dart)
 
@@ -74,7 +76,7 @@ dart run sqflite_common_ffi_web:setup --force --sqlite3-wasm-url=https://github.
 
 ### Demonstração em aparelho
 
-Com duas memórias confirmadas, abra **Revisitar memórias**, ative **Agitar para sortear** e confira que também é possível trocar de memória pelo botão. Teste a leitura com uma voz em português instalada. Para BLE, use dois Androids que suportem anúncio e varredura, ative o Bluetooth, abra a busca nos dois e compare os códigos. Para o lembrete, autorize a notificação, escolha um horário próximo e confira a entrega pelo sistema e a desativação nas configurações.
+Com duas memórias confirmadas, abra **Revisitar memórias**, ative **Agitar para sortear** e confira que também é possível trocar de memória pelo botão. Teste a leitura com uma voz em português instalada. Para BLE, use dois Androids que suportem anúncio e varredura. Até a API 30, o manifesto pede acesso à localização para a varredura. Ative o Bluetooth, abra a busca nos dois e compare os códigos. Para o lembrete, autorize a notificação, escolha um horário próximo e confira a entrega pelo sistema e a desativação nas configurações.
 
 ## Origem da consolidação
 

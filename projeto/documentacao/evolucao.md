@@ -19,7 +19,7 @@ NAVI que conversa, reage e aparece como uma personagem de verdade.
 | Manter conectado | Com a opção marcada, o app reabre direto no NAVI da conta | `lib/funcionalidades/conta/estado/sessao.dart` |
 | NAVI em 3D | Modelo VRM animado com three.js: respira, pisca, muda de expressão e mexe a boca | `../ferramentas/navi_3d/src/`, `lib/funcionalidades/navi/apresentacao/navi_3d.dart` |
 | Animações do Mixamo | Aceita `.fbx` do Mixamo e converte para o esqueleto do VRM | `../ferramentas/navi_3d/src/mixamo.js` |
-| 3D na web | A mesma NAVI 3D roda no navegador, além do Android e do iOS | `lib/widgets/navi_3d/` |
+| 3D na web | A mesma NAVI 3D aparece no Android e no navegador | `lib/funcionalidades/navi/apresentacao/visualizador/` |
 | Pasta da apresentação | Carrega modelo e animações sem importar nada pela tela | `assets/navi_local/` |
 | Importar NAVI | Tela para trazer o `.vrm` e as animações para o app | `lib/funcionalidades/navi/apresentacao/importar_navi_tela.dart` |
 
@@ -93,7 +93,7 @@ A NAVI deixou de ser uma imagem e passou a ser um modelo 3D no formato
 **VRM**, o formato do VRoid Studio. Ela é desenhada por uma página
 **three.js + three-vrm** que roda dentro do app:
 
-- **Android/iOS:** numa WebView. Os arquivos são entregues por um pequeno
+- **Android:** numa WebView. Os arquivos são entregues por um pequeno
   servidor HTTP que só existe dentro do aparelho (`127.0.0.1`).
 - **Web:** num iframe da mesma origem do app, conversando com o Flutter por
   `postMessage`.

@@ -2,6 +2,8 @@
 
 O guia de entrada, o mapa das funcionalidades e os comandos de integração estão no [README principal](../../.github/README.md). Abra esta pasta no Android Studio.
 
+Na abertura, Iris apresenta o aplicativo. [Ver a tela de boas-vindas](../documentacao/imagens/boas-vindas.webp)
+
 ## Rodando no celular
 
 Precisa do Flutter 3.32+ e do JDK 17. Ative a depuração USB no Android,

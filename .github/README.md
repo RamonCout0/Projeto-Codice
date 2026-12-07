@@ -4,11 +4,11 @@ O **Códice** é um diário pessoal acompanhado por uma criatura digital, a **NA
 
 Esta é a **`main_atualizada`**, a base de desenvolvimento do TCC. Ela reúne o histórico de `main`, `Atividades`, `dev`, `remake-visual` e `servidor-navicity`. O app que a equipe desenvolve fica em [projeto/aplicativo](../projeto/aplicativo).
 
-| Boas-vindas | A NAVI e seu crescimento | A cidade |
+| A NAVI e seu crescimento | Escrevendo no Diário | A cidade |
 | :---: | :---: | :---: |
-| ![Iris na abertura do Códice](../projeto/documentacao/imagens/boas-vindas.webp) | ![Tela inicial com a NAVI e o painel de crescimento](../projeto/documentacao/imagens/navi.webp) | ![Lugares da NAVICity exibidos no app](../projeto/documentacao/imagens/cidade.webp) |
+| ![Tela inicial com a NAVI e o painel de crescimento](../projeto/documentacao/imagens/navi.webp) | ![Diário em funcionamento, com a NAVI reagindo ao texto escrito](../projeto/documentacao/imagens/diario.webp) | ![Lugares da NAVICity exibidos no app](../projeto/documentacao/imagens/cidade.webp) |
 
-Capturas da interface Flutter em tema noturno. A cidade das imagens usa dados de demonstração.
+Capturas do Códice em tema noturno. O Diário foi fotografado durante o teste no navegador. A Home e a cidade usam dados de demonstração.
 
 ## Como experimentar no Windows
 

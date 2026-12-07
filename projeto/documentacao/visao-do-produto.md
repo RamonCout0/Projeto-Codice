@@ -76,4 +76,3 @@ Desenvolvido para a disciplina de Desenvolvimento para Dispositivos Móveis por
 **Referências:** Pokémon GO, Mega Man NT Warrior, POU e Waze.
 
 Protótipo no Figma: https://www.figma.com/design/Do7j79OBvSKrucbwdNoc1S/C%C3%B3dice?node-id=0-1&t=tFKnwnIfS7nye4Rc-1
-

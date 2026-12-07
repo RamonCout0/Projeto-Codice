@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../../app/rotas.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../estado/estado_codice.dart';
@@ -92,7 +93,16 @@ class _MemoriasTelaState extends State<MemoriasTela> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Memórias da NAVI')),
+      appBar: AppBar(
+        title: const Text('Memórias da NAVI'),
+        actions: [
+          IconButton(
+            tooltip: 'Revisitar memórias',
+            icon: const Icon(Icons.auto_stories_outlined),
+            onPressed: () => Navigator.of(context).pushNamed(Rotas.revisitar),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

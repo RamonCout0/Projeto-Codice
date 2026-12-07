@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../funcionalidades/diario/apresentacao/memorias_tela.dart';
+import '../funcionalidades/diario/apresentacao/revisitar_memoria.dart';
 import '../funcionalidades/encontros/apresentacao/presenca_tela.dart';
 import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
 import 'package:codice_app/funcionalidades/encontros/modelos/navi_encontrado.dart';
@@ -34,6 +35,7 @@ abstract final class Rotas {
   static const conversa = '/conversa';
   static const diario = '/diario';
   static const memorias = '/diario/memorias';
+  static const revisitar = '/diario/revisitar';
   static const cidade = '/cidade';
   static const lugar = '/cidade/lugar';
   static const encontros = '/encontros';
@@ -66,6 +68,7 @@ abstract final class Rotas {
       conversa => const ConversaTela(),
       diario => const DiarioTela(),
       memorias => const MemoriasTela(),
+      revisitar => const RevisitarMemoria(),
       cidade => const CidadeTela(),
       lugar => LugarTela(lugar: args as Lugar),
       encontros => const EncontrosTela(),

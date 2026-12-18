@@ -20,16 +20,19 @@ class RaizCodice extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
+        ChangeNotifierProvider(create: (_) => Sessao()),
+        ChangeNotifierProxyProvider<Sessao, EstadoCodice>(
           create: (_) => (criarDiario?.call() ?? EstadoCodice())..carregar(),
+          update: (_, sessao, anterior) {
+            final conta = sessao.espaco;
+            if (anterior != null && anterior.conta == conta) return anterior;
+            return EstadoCodice(conta: conta)..carregar();
+          },
         ),
         ChangeNotifierProvider(create: (_) => cidade ?? CidadeNavi()),
         ChangeNotifierProvider(create: (_) => NavegacaoAbas()),
         ChangeNotifierProvider(create: (_) => Ajustes()..carregar()),
         ChangeNotifierProvider(create: (_) => ArquivosNavi()..carregar()),
-        // Conta e personalidade do NAVI (a sessão guardada é conferida na
-        // tela inicial).
-        ChangeNotifierProvider(create: (_) => Sessao()),
       ],
       child: const CodiceApp(),
     );

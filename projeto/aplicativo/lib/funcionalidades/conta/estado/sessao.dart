@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:codice_app/core/seguranca/cofre.dart';
 import 'package:codice_app/funcionalidades/navi/modelos/perfil_navi.dart';
@@ -11,15 +12,14 @@ import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart';
 ///   abertura o app vai direto para a Home.
 /// - Sem conta: o perfil fica só no aparelho.
 class Sessao extends ChangeNotifier {
-  Sessao({
-    ApiCodice? api,
-    Cofre storage = const Cofre(),
-  }) : api = api ?? ApiCodice(enderecoApiCodice),
-       _storage = storage;
+  Sessao({ApiCodice? api, Cofre storage = const Cofre()})
+    : api = api ?? ApiCodice(enderecoApiCodice),
+      _storage = storage;
 
   final ApiCodice api;
   final Cofre _storage;
-  static const _chavePerfil = 'codice.perfil';
+  String get _chavePerfil =>
+      espaco == null ? 'codice.perfil.visitante' : 'codice.perfil.$espaco';
 
   PerfilNavi _perfil = PerfilNavi.padrao;
   bool _temNavi = false;
@@ -33,6 +33,11 @@ class Sessao extends ChangeNotifier {
   /// A pessoa já criou (ou personalizou) o próprio NAVI.
   bool get temNavi => _temNavi;
   String? get usuario => _usuario;
+  String? get espaco => _conectado && _usuario != null
+      ? '${Uri.parse(api.endereco).origin}/$_usuario'
+      : null;
+  String get cidadeId =>
+      _usuario == 'local' ? 'conta:local' : _usuario ?? 'local';
   bool get conectado => _conectado;
   bool get restaurando => _restaurando;
 
@@ -42,9 +47,11 @@ class Sessao extends ChangeNotifier {
 
   Future<bool> _restaurar() async {
     try {
-      await _lerCopia();
       final token = await api.lerToken();
-      if (token == null || token.isEmpty) return false;
+      if (token == null || token.isEmpty) {
+        await _lerCopia();
+        return false;
+      }
       _conectado = true;
       _manter = true; // só há token gravado quando a pessoa pediu
       try {
@@ -53,10 +60,30 @@ class Sessao extends ChangeNotifier {
         await sair();
         return false;
       } on FalhaApi {
-        // API fora do ar: segue com a cópia do perfil guardada no aparelho.
+        final nome = await _storage.read(key: 'codice.dono.${api.endereco}');
+        final partes = token.split('.');
+        final claims = jsonDecode(
+          utf8.decode(base64Url.decode(base64Url.normalize(partes[1]))),
+        );
+        if (nome == null ||
+            claims['sub'] != nome ||
+            (claims['exp'] as int) <=
+                DateTime.now().millisecondsSinceEpoch ~/ 1000) {
+          _conectado = false;
+          return false;
+        }
+        _usuario = nome;
+        await _lerCopia();
+        if (!_temNavi) {
+          _conectado = false;
+          _usuario = null;
+          return false;
+        }
       }
       return true;
     } catch (_) {
+      _conectado = false;
+      _usuario = null;
       return false;
     } finally {
       _restaurando = false;
@@ -68,13 +95,16 @@ class Sessao extends ChangeNotifier {
   Future<void> aoEntrar({required bool manter}) async {
     _conectado = true;
     _manter = manter;
-    if (!manter) await _apagarCopia();
+    _perfil = PerfilNavi.padrao;
+    _temNavi = false;
     await _buscarPerfil();
   }
 
   Future<void> _buscarPerfil() async {
     final resposta = await api.lerPerfil();
     _usuario = resposta.usuario;
+    if (_manter)
+      await _storage.write(key: 'codice.dono.${api.endereco}', value: _usuario);
     final navi = resposta.navi;
     if (navi != null) {
       _perfil = navi;
@@ -100,13 +130,13 @@ class Sessao extends ChangeNotifier {
 
   /// Sai da conta e esquece o NAVI dela neste aparelho.
   Future<void> sair() async {
+    if (_conectado) await _apagarCopia();
     _conectado = false;
     _manter = false;
     _usuario = null;
     _perfil = PerfilNavi.padrao;
     _temNavi = false;
     notifyListeners();
-    await _apagarCopia();
     await api.apagarSessao();
   }
 
@@ -117,7 +147,10 @@ class Sessao extends ChangeNotifier {
   Future<void> _guardarCopia() async {
     if (!_podeGuardar) return;
     try {
-      await _storage.write(key: _chavePerfil, value: jsonEncode(_perfil.toJson()));
+      await _storage.write(
+        key: _chavePerfil,
+        value: jsonEncode(_perfil.toJson()),
+      );
     } catch (_) {
       // Sem armazenamento (ex.: testes): o perfil vale até fechar o app.
     }
@@ -126,7 +159,9 @@ class Sessao extends ChangeNotifier {
   Future<void> _lerCopia() async {
     try {
       final texto = await _storage.read(key: _chavePerfil);
-      final perfil = texto == null ? null : PerfilNavi.fromJson(jsonDecode(texto));
+      final perfil = texto == null
+          ? null
+          : PerfilNavi.fromJson(jsonDecode(texto));
       if (perfil != null) {
         _perfil = perfil;
         _temNavi = true;

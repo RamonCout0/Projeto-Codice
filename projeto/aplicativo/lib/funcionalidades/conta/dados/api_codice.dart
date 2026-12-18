@@ -139,11 +139,8 @@ class ApiCodice {
       _autenticar('/auth/login', usuario, senha, manter);
 
   /// Cria a conta e já entra com ela.
-  Future<void> registrar(
-    String usuario,
-    String senha, {
-    bool manter = true,
-  }) => _autenticar('/auth/registro', usuario, senha, manter);
+  Future<void> registrar(String usuario, String senha, {bool manter = true}) =>
+      _autenticar('/auth/registro', usuario, senha, manter);
 
   Future<void> _autenticar(
     String rota,
@@ -179,7 +176,12 @@ class ApiCodice {
   Future<({String usuario, PerfilNavi? navi})> lerPerfil() async {
     final token = await lerToken();
     if (token == null || token.isEmpty) throw const SessaoExpirada();
-    final dados = await _requisicao('GET', '/perfil', token: token, aceitar404: true);
+    final dados = await _requisicao(
+      'GET',
+      '/perfil',
+      token: token,
+      aceitar404: true,
+    );
     return _perfilDe(dados);
   }
 
@@ -205,6 +207,23 @@ class ApiCodice {
       );
     }
     throw const FalhaApi('A API retornou um perfil inválido.');
+  }
+
+  Future<Map<String, dynamic>> continuidade({
+    String? pacote,
+    int? versao,
+  }) async {
+    final token = await lerToken();
+    if (token == null || token.isEmpty) throw const SessaoExpirada();
+    final resposta = await _requisicao(
+      pacote == null ? 'GET' : 'PUT',
+      '/continuidade',
+      token: token,
+      corpo: pacote == null ? null : {'versao': versao!, 'pacote': pacote},
+    );
+    if (resposta is! Map<String, dynamic> || resposta['versao'] is! int)
+      throw const FalhaApi('Resposta de cópia inválida.');
+    return resposta;
   }
 
   Future<List<NaviDaApi>> consultar() async {
@@ -276,7 +295,9 @@ class ApiCodice {
       if (erro != null) throw FalhaApi(erro);
     }
     if (status >= 500) {
-      throw const FalhaApi('Servidor indisponível. Tente novamente mais tarde.');
+      throw const FalhaApi(
+        'Servidor indisponível. Tente novamente mais tarde.',
+      );
     }
     if (status != 200 && status != 201) {
       throw FalhaApi('A API respondeu com erro $status.');

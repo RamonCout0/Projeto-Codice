@@ -1,18 +1,20 @@
 import 'dart:convert';
+
 import 'package:path/path.dart' as path;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
+
 import '../modelos/memoria.dart';
 import 'fabrica_nativa.dart' if (dart.library.js_interop) 'fabrica_web.dart';
 import 'repositorio_memorias.dart';
 
 class MemoriasSqlite implements RepositorioMemorias {
-  MemoriasSqlite({DatabaseFactory? fabrica, this.caminho})
+  MemoriasSqlite({DatabaseFactory? fabrica, this.caminho, this.conta})
     : _injetada = fabrica;
 
   final DatabaseFactory? _injetada;
   DatabaseFactory get _fabrica => _injetada ?? fabricaDoDiario;
-  final String? caminho;
+  final String? caminho, conta;
   Future<Database>? _abertura;
 
   Future<Database> get _banco async {
@@ -28,7 +30,12 @@ class MemoriasSqlite implements RepositorioMemorias {
   Future<Database> _abrir() async {
     final arquivo =
         caminho ??
-        path.join(await _fabrica.getDatabasesPath(), 'codice_memorias.db');
+        path.join(
+          await _fabrica.getDatabasesPath(),
+          conta == null
+              ? 'codice_memorias.db'
+              : 'codice_${base64Url.encode(utf8.encode(conta!))}.db',
+        );
     final db = await _fabrica.openDatabase(
       arquivo,
       options: OpenDatabaseOptions(
@@ -62,6 +69,7 @@ class MemoriasSqlite implements RepositorioMemorias {
       ),
     );
     try {
+      if (conta != null) return db;
       await db.transaction((txn) async {
         if ((await txn.query(
           'migracoes',
@@ -139,6 +147,20 @@ class MemoriasSqlite implements RepositorioMemorias {
   @override
   Future<void> excluir(int id) async {
     await (await _banco).delete('memorias', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> importarVazio(List<Memoria> registros) async {
+    final db = await _banco;
+    await db.transaction((txn) async {
+      if ((await txn.query('memorias', columns: ['id'], limit: 1)).isNotEmpty) {
+        throw StateError('O Diário precisa estar vazio.');
+      }
+      final lote = txn.batch();
+      for (final item in registros.reversed) {
+        lote.insert('memorias', item.toMap()..remove('id'));
+      }
+      await lote.commit(noResult: true);
+    });
   }
 
   Future<void> fechar() async {

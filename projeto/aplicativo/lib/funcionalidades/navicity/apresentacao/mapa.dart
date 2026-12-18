@@ -1,3 +1,7 @@
+import 'package:provider/provider.dart';
+
+import '../../conta/estado/sessao.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -19,7 +23,9 @@ class Mapa extends StatefulWidget {
 class _MapaState extends State<Mapa> with WidgetsBindingObserver {
   static const canal = MethodChannel('codice/mapa');
   static const cofre = Cofre();
-  static const chave = 'mapa.v1';
+  late final String chave = context.read<Sessao>().espaco == null
+      ? 'mapa.v1'
+      : 'mapa.v1.${context.read<Sessao>().espaco}';
   Map<String, Ponto> pontos = {};
   Set<String> visitas = {};
   Ponto? aqui;
@@ -167,7 +173,7 @@ class _MapaState extends State<Mapa> with WidgetsBindingObserver {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const Text(
-          'Marcar associa sua posição atual a um lugar da NAVICity. A posição fica no cofre deste aparelho, compartilhado pelos perfis locais. Explorar verifica uma vez o raio de 100 m.',
+          'Marcar associa sua posição atual a um lugar da NAVICity. A posição fica no cofre deste aparelho, no espaço deste perfil. Explorar verifica uma vez o raio de 100 m.',
         ),
         const SizedBox(height: 12),
         FilledButton(

@@ -22,8 +22,9 @@ class PerguntaPendente {
 /// ficam guardadas no aparelho, e a idade da NAVI cresce com elas (como diz
 /// a ideia do projeto: a idade é o conhecimento adquirido pela convivência).
 class EstadoCodice extends ChangeNotifier {
-  EstadoCodice({RepositorioMemorias? repositorio})
-    : _repositorio = repositorio ?? MemoriasSqlite();
+  EstadoCodice({RepositorioMemorias? repositorio, this.conta})
+    : _repositorio = repositorio ?? MemoriasSqlite(conta: conta);
+  final String? conta;
 
   final RepositorioMemorias _repositorio;
   Future<void> _fila = Future.value();
@@ -97,6 +98,14 @@ class EstadoCodice extends ChangeNotifier {
     revisao++;
     _avisar();
   }
+
+  Future<List<Memoria>> paraCopia() => _ordenar(() => _repositorio.listar());
+  Future<void> importarVazio(List<Memoria> lista) => _ordenar(() async {
+    if (_descartado || lista.isEmpty || conta == null)
+      throw StateError('Importação indisponível.');
+    await (_repositorio as MemoriasSqlite).importarVazio(lista);
+    await _reler();
+  });
 
   Future<void> carregar() => _ordenar(() async {
     try {

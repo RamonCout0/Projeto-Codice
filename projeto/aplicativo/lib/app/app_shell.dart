@@ -43,7 +43,7 @@ class _AppShellState extends State<AppShell> {
         return;
       }
       final sessao = context.read<Sessao>();
-      cidade.conectar(sessao.perfil, conta: sessao.usuario ?? 'local');
+      cidade.conectar(sessao.perfil, conta: sessao.cidadeId);
     });
   }
 

@@ -1,4 +1,6 @@
+import '../funcionalidades/conta/apresentacao/privacidade.dart';
 import 'guia_iris.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/rotas.dart';
@@ -89,8 +91,15 @@ class MenuLateral extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: perfil.elemento.cor, width: 1.5),
-                      boxShadow: Efeitos.brilho(perfil.elemento.cor, forca: 0.3, desfoque: 14),
+                      border: Border.all(
+                        color: perfil.elemento.cor,
+                        width: 1.5,
+                      ),
+                      boxShadow: Efeitos.brilho(
+                        perfil.elemento.cor,
+                        forca: 0.3,
+                        desfoque: 14,
+                      ),
                     ),
                     child: const AvatarNavi(
                       largura: 60,
@@ -111,7 +120,11 @@ class MenuLateral extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           '${perfil.elemento.titulo} · ${context.watch<EstadoCodice>().idade} anos · ${context.watch<EstadoCodice>().fase}',
-                          style: TextStyle(color: perfil.elemento.cor, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            color: perfil.elemento.cor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         if (sessao.usuario != null)
                           Text('@${sessao.usuario}', style: Estilos.legenda),
@@ -123,7 +136,26 @@ class MenuLateral extends StatelessWidget {
             ),
             const Divider(height: 1),
             const SizedBox(height: 8),
-            _Item(icone:Ic.livroAberto,titulo:'Guia da Iris',subtitulo:'fases, privacidade e primeiros passos',onTap:(){Scaffold.of(context).closeDrawer();abrirGuia(context);}),
+            _Item(
+              icone: Ic.config,
+              titulo: 'Privacidade e conta',
+              subtitulo: 'bloqueio e troca de celular',
+              onTap: () {
+                Scaffold.of(context).closeDrawer();
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const Privacidade()));
+              },
+            ),
+            _Item(
+              icone: Ic.livroAberto,
+              titulo: 'Guia da Iris',
+              subtitulo: 'fases, privacidade e primeiros passos',
+              onTap: () {
+                Scaffold.of(context).closeDrawer();
+                abrirGuia(context);
+              },
+            ),
             _Item(
               icone: Ic.navi,
               titulo: 'Personalidade',
@@ -154,7 +186,7 @@ class MenuLateral extends StatelessWidget {
               subtitulo: 'o que é o Códice',
               onTap: () => _sobre(context),
             ),
-            const SizedBox(height:16),
+            const SizedBox(height: 16),
             const Divider(height: 1),
             _Item(
               icone: Ic.sair,
@@ -192,7 +224,14 @@ class _Item extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: IconeCodice(icone, color: cor ?? Cores.texto, size: 22),
-      title: Text(titulo, style: TextStyle(color: cor ?? Cores.texto, fontSize: 15, fontWeight: FontWeight.w600)),
+      title: Text(
+        titulo,
+        style: TextStyle(
+          color: cor ?? Cores.texto,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
       subtitle: Text(subtitulo),
       onTap: onTap,

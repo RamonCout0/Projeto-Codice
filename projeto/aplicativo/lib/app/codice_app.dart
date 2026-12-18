@@ -1,3 +1,4 @@
+import 'bloqueio.dart';
 import 'dart:ui' show PlatformDispatcher;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -62,7 +63,7 @@ class _CodiceAppState extends State<CodiceApp> with WidgetsBindingObserver {
       theme: criarTema(),
       // A moldura embrulha o Navigator: diálogos e SnackBars ficam dentro
       // do "celular" quando o app roda no PC.
-      builder: (context, child) => Moldura(child: child!),
+      builder: (context, child) => Bloqueio(child: Moldura(child: child!)),
       initialRoute: Rotas.inicio,
       routes: Rotas.mapa,
       onGenerateRoute: Rotas.gerar,

@@ -6,7 +6,7 @@ A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos s�
 
 **Você decide o que ensinar.** Uma nota pode ficar no Diário sem influenciar a personagem. Quando marca uma lembrança como pessoal, ela passa a contar para o crescimento e pode ser sugerida em conversas.
 
-[Ver as telas](#por-dentro-do-códice) · [Experimentar no Windows](#como-experimentar-no-windows) · [Serviços](#como-ligar-os-serviços-no-powershell) · [Responsabilidades](#responsabilidades) · [Testes](#testes-e-manutenção)
+[Trocar de celular](#levar-sua-navi-para-outro-aparelho) · [Atalhos](#atalhos-do-android) · [Ver as telas](#por-dentro-do-códice) · [Experimentar no Windows](#como-experimentar-no-windows) · [Serviços](#como-ligar-os-serviços-no-powershell) · [Responsabilidades](#responsabilidades) · [Testes](#testes-e-manutenção)
 
 > **[Roteiro do Códice • escopos 1 e 2](../projeto/documentacao/ROTEIRO.md)** reúne a visão original, as entregas em aberto, as decisões de produto e as sugestões da equipe. Esta página descreve a versão atual da branch `main_atualizada`, em desenvolvimento para Android e web.
 
@@ -20,7 +20,51 @@ A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos s�
 
 ### Já usava outra versão?
 
-Os textos antigos permanecem no Diário. A idade agora considera somente registros com a etiqueta **pessoal**. Se nenhum estiver marcado, a NAVI volta aos 8 anos. Uma etiqueta antiga com esse nome também conta. Para revisar, abra o contador de memórias e escolha **Opções da memória → Editar → Ensinar à NAVI**. Desmarcar, editar ou excluir pode reduzir a idade e fechar as abas sociais. O recálculo preserva o conteúdo dos outros registros.
+Os textos antigos permanecem no Diário sem conta. Para levá-los à sua conta, siga as instruções de troca de celular abaixo. A idade agora considera somente registros com a etiqueta **pessoal**. Se nenhum estiver marcado, a NAVI volta aos 8 anos. Uma etiqueta antiga com esse nome também conta. Para revisar, abra o contador de memórias e escolha **Opções da memória → Editar → Ensinar à NAVI**. Desmarcar, editar ou excluir pode reduzir a idade e fechar as abas sociais. O recálculo preserva o conteúdo dos outros registros.
+
+## Proteção e troca de celular
+
+Abra **Menu → Privacidade e conta**. O login identifica sua conta no servidor. O bloqueio protege a abertura no Android. A cópia protegida leva as memórias de um aparelho para outro.
+
+### Bloqueio no Android
+
+No Android 11 ou superior, ative **Bloquear ao sair do app** e confirme no sistema. Há também um botão para bloquear imediatamente. O Android oferece digital ou rosto quando classificados como biometria forte e cadastrados no dispositivo. Também aceita o PIN, padrão ou senha de desbloqueio. A disponibilidade depende do aparelho.
+
+- O Códice recebe o resultado da autenticação. O aplicativo não cria um cadastro próprio de digitais ou rostos.
+- A proteção vale para o aplicativo neste aparelho. Outras pessoas com credenciais de desbloqueio cadastradas também podem abri-lo. A preferência não é transferida ao trocar de celular.
+- A tela é ocultada ao passar para segundo plano. O Android recebe a opção de proteção contra captura enquanto o bloqueio está habilitado. O banco SQLite local continua convencional.
+
+### Levar sua NAVI para outro aparelho
+
+**Antes de trocar**, mantenha o celular antigo disponível. Ambos precisam apontar para o mesmo serviço de contas atualizado. O servidor precisa conservar a pasta de dados entre execuções.
+
+1. No celular antigo, entre com usuário e senha. Se usava uma versão anterior ou o modo sem conta, abra **Privacidade e conta → Importar Diário sem conta** antes de escrever no diário da conta. Confira a quantidade e importe apenas se os registros forem seus. Os originais continuam acessíveis no espaço sem conta.
+2. Escolha **Salvar cópia protegida**. Na primeira vez, guarde a chave de 43 caracteres em um gerenciador de senhas e confirme a chave. Revise os dados e conclua. Faça uma nova cópia depois de alterações importantes.
+3. No celular novo, entre na mesma conta e abra **Privacidade e conta → Restaurar cópia** antes de escrever. Informe a chave, confira a data e a quantidade e confirme. O app exige um Diário vazio para evitar sobrescrita.
+4. Confira nome, perfil, registros, idade e vínculos disponíveis. Ative novamente o bloqueio. Preserve o aparelho antigo até terminar a conferência.
+
+**Guarde a chave separadamente.** A senha de login não recupera uma chave perdida. O envio é manual. A versão mais recente substitui a anterior, e a API rejeita uma atualização se outra cópia tiver sido gravada enquanto você confirmava.
+
+| Informação | Como é recuperada |
+| --- | --- |
+| Nome, elemento, traços e gostos da NAVI | O login consulta o perfil gravado na conta. |
+| Diário, notas locais, etiquetas e datas | A cópia inclui os registros, inclusive os que não foram ensinados à IA. A idade é recalculada. |
+| Apelidos e identidade de assinatura da cidade | Incluídos quando disponíveis. Para retomar o mesmo personagem social, use o mesmo servidor da NAVICity. A simulação em memória precisa ainda existir. |
+| Conversas temporárias, configurações do aparelho, GPS, login, dados biométricos e modelos 3D | Ficam fora da cópia. O histórico da sociedade também não é arquivado nesse pacote. |
+
+### Atalhos do Android
+
+Em **Privacidade e conta → Atalhos do celular**, escolha quais ações aparecem em **Conversa → Mais opções**. Os ajustes são locais ao aparelho. O botão de permissões abre os controles do Android. Ocultar um atalho não revoga permissões já concedidas.
+
+| Objetivo | Como experimentar |
+| --- | --- |
+| Organizar o dia | Use o rascunho como título de calendário ou rótulo de alarme. Para o temporizador, digite de 1 a 1440 minutos. O atalho de foco abre uma sessão de 25 minutos no relógio. |
+| Entrar em contato | Com o rascunho vazio, escolha um telefone no seletor do sistema. Confira o número e abra o discador. Para SMS ou e-mail, escreva o texto e escolha o destinatário no aplicativo externo. |
+| Encontrar um local | Digite um endereço e abra a pesquisa no aplicativo de mapas. |
+| Guardar ou consultar algo | Compartilhe a nota pelo seletor de aplicativos ou abra um link completo iniciado por `https://`. |
+| Usar o aparelho | Abra a câmera, consulte o percentual de bateria ou abra os ajustes de som. As fotos da câmera permanecem fora do Códice. |
+
+Cada ação exige um toque. Um aplicativo externo pode ignorar campos preenchidos ou estar ausente. Confira a conclusão nele. O contato escolhido vira texto editável, que pode ser apagado antes de usar. Enviar esse rascunho à IA compartilha o conteúdo com o servidor configurado.
 
 ## Inteligência, memória e voz
 
@@ -154,7 +198,7 @@ Abra **Cidade → Mapa de descobertas**. Ao visitar um lugar real, toque em **Ma
 | Magnetômetro | Campo magnético no eixo X em µT | A leitura de um eixo não indica o norte. |
 | Bluetooth LE | Anunciar e localizar códigos temporários | Requer permissões de dispositivos próximos ou localização nas versões antigas do Android. |
 
-O painel **Sensores ao vivo** usa leituras temporárias. Ele desliga ao pausar o app ou fechar o mapa. As marcações GPS permanecem no cofre da instalação, compartilhadas pelos perfis locais. A lixeira remove a marcação e sua descoberta. O servidor não recebe as coordenadas. O mapa atual é uma lista de destinos com distâncias aproximadas. A associação com lugares reais é manual.
+O painel **Sensores ao vivo** usa leituras temporárias. Ele desliga ao pausar o app ou fechar o mapa. As marcações GPS permanecem no cofre da instalação, separadas por espaço de conta. Os pontos antigos permanecem no modo sem conta. A lixeira remove a marcação e sua descoberta. O servidor não recebe as coordenadas. O mapa atual é uma lista de destinos com distâncias aproximadas. A associação com lugares reais é manual.
 
 ## O que já funciona
 
@@ -242,7 +286,7 @@ O comando `adb` faz parte do Android SDK Platform Tools. Para a conversa, inicie
 ## Dados e limites
 
 - O arquivo **codice_memorias.db** usa o esquema v2. A tabela **memorias** guarda identificador, texto, etiquetas, data de criação e texto normalizado para busca. A tabela **migracoes** registra a importação do formato antigo. No Android o banco usa o SQLite da plataforma. Na web usa SQLite WebAssembly, com persistência em IndexedDB por origem.
-- O diário pertence à instalação ou ao perfil do navegador. Quem utiliza a conversa permite que o app envie as lembranças selecionadas e o contexto da conversa ao endereço do Ollama configurado. Mesmo ao desmarcar uma lembrança, uma resposta que já a mencionou pode continuar no histórico. Limpe a conversa antes de retomar um assunto privado. A NAVICity recebe os dados usados na simulação e na identificação da personagem.
+- Cada conta tem um Diário local por endereço de API e usuário. O modo sem conta conserva o Diário compartilhado de versões anteriores. Quem utiliza a conversa permite que o app envie as lembranças selecionadas e o contexto da conversa ao endereço do Ollama configurado. Mesmo ao desmarcar uma lembrança, uma resposta que já a mencionou pode continuar no histórico. Limpe a conversa antes de retomar um assunto privado. A NAVICity recebe os dados usados na simulação e na identificação da personagem.
 - O banco do Diário usa SQLite convencional. As credenciais têm um mecanismo próprio. No Android o app usa armazenamento seguro da plataforma. Na web, em contexto seguro, ele migra as antigas entradas locais para o cofre. Uma página HTTP comum mantém os novos segredos durante a sessão da aba.
 - O servidor da cidade mantém a simulação em memória. Ao reiniciar o serviço, a simulação recomeça. As memórias do Diário continuam no cliente.
 - Modelos VRM e animações de terceiros são importados pela equipe conforme suas licenças. [Orientações sobre os modelos](../projeto/aplicativo/assets/navi_local/LEIA-ME.md)
@@ -320,7 +364,7 @@ flowchart TD
 
 ## Testes e manutenção
 
-**O que foi verificado nesta entrega:** análise estática de `lib`, `test` e `tool`, 18 verificações Dart sem rede, testes dos serviços Go e Node e montagem do APK de depuração. A montagem não comprova o comportamento em aparelhos reais. Consulte a [matriz de validação](../projeto/documentacao/ROTEIRO.md#validação-antes-de-publicar).
+**O que foi verificado nesta entrega:** análise estática de `lib`, `test` e `tool`, 18 verificações Dart sem rede, testes de integridade da cópia, troca simulada com 50 registros e servidor local, testes dos serviços Go e Node e montagem do APK de depuração. A montagem não comprova o comportamento em aparelhos reais. Consulte a [matriz de validação](../projeto/documentacao/ROTEIRO.md#validação-antes-de-publicar).
 
 Para repetir as verificações a partir da raiz, execute
 
@@ -328,6 +372,8 @@ Para repetir as verificações a partir da raiz, execute
 Set-Location projeto/aplicativo
 flutter analyze
 dart tool/verificar_aprendizado.dart
+dart tool/verificar_copia.dart
+dart tool/verificar_troca.dart
 flutter test
 flutter build apk --debug
 flutter build web --release --no-web-resources-cdn

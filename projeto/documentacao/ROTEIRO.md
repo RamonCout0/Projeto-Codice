@@ -94,6 +94,36 @@ A NAVI começa a formar opiniões próprias. Pode gostar do mesmo esporte que vo
 - **Relacionamentos adultos • decisão.** A concepção original previa namoro e casamento entre NAVIs adultas de sexos opostos após convivência intensa. Definir elegibilidade, consentimento das duas personagens, aprovação de ambos os responsáveis, término e títulos sociais. Não habilitar esses vínculos antes dos 18 anos da personagem.
 - **Autonomia adulta • parcial.** Aos 18, manter a identidade e dar liberdade para preferências, divergências, mau humor, escolhas, reconciliação e aprendizado contínuo. A autonomia da personagem não autoriza ações no aparelho, divulgação de dados ou compromissos em nome da pessoa sem confirmação.
 
+### 8. Privacidade, continuidade e integrações do assistente
+
+**Limite do primeiro escopo.** Uma integração precisa ajudar a lembrar, registrar, cuidar da rotina, comunicar-se ou explorar com a NAVI. A instalação de um conector não transforma o conteúdo acessado em conhecimento pessoal. Somente uma confirmação separada pode criar um aprendizado. O [guia da versão atual](../../.github/README.md#proteção-e-troca-de-celular) explica as ações disponíveis.
+
+| Prioridade e área | Próxima entrega | Evidência de conclusão |
+| --- | --- | --- |
+| P0 • conta e troca de aparelho | Evoluir a cópia manual para sincronização opcional com histórico de versões, recuperação de chave planejada, exclusão remota, revogação de aparelhos e resolução de conflitos. Guardar a sociedade no servidor. | Recuperar o mesmo perfil e os dados autorizados após reinstalação e reinício dos servidores. Nenhum texto é perdido ao editar em dois celulares sem rede. |
+| P0 • histórico | Permitir salvar conversas por escolha explícita, com exclusão, prazo de retenção e exportação. Avaliar transferência separada de fotos, anexos, preferências e aparência. | A pessoa escolhe o que migra. Segredos de sessão, biometria e locais privados ficam fora por padrão. |
+| P0 • privacidade | Ampliar o painel de atalhos para distinguir consultar, sugerir, executar, automatizar, memorizar e influenciar personalidade. Adicionar registro de ações, bloqueio de áreas sensíveis e criptografia local. | Revogar acesso interrompe tarefas ativas. Uma nota comum continua fora do aprendizado. Validar bloqueio após falha, cancelamento, troca de conta e perda do aparelho. |
+| P1 • agenda | Consultar horários e conflitos mediante autorização. Integrar tarefas, aniversários selecionados, notas, alarmes e listas. | Um pedido por voz gera prévia da data, fuso, recorrência e destino. A pessoa pode cancelar ou desfazer. |
+| P1 • rotina | Oferecer rotinas editáveis de manhã, estudo, esporte, direção e descanso. O temporizador de foco atual é um ponto de partida. | A prévia lista cada ação, aplicativo e permissão. Uma falha parcial permite continuar ou cancelar sem repetir ações concluídas. |
+| P1 • lembranças multimídia | Associar fotos escolhidas, vídeos, áudio, PDFs e arquivos. Receber conteúdo pelo menu Compartilhar do sistema, extrair texto por OCR e sugerir etiquetas. | A pessoa escolhe cada arquivo e revisa o resultado. Remover um anexo não apaga o original. |
+| P1 • mobilidade | Somar clima, rotas, trânsito, transporte local e lembretes por chegada ou saída. Abrir Maps, Waze ou equivalente escolhido. | Um aviso de saída considera horário e destino. Uma zona pode ser removida sem preservar o histórico de localização. |
+| P1 • comunicação | Integrar convites e rascunhos com serviços compatíveis como WhatsApp, Telegram, Gmail, Meet, Zoom e Discord. Estudar compartilhamento de conquistas com conteúdo revisado. | Mostrar conta, destinatário e conteúdo antes de qualquer envio. O aplicativo nunca envia em nome da pessoa sem autorização. |
+| P2 • notificações | Avaliar uma caixa opcional de resumos no Android com lista explícita de aplicativos. Proteger códigos de autenticação, dados financeiros e mensagens privadas. | O processamento é local por padrão. Nenhum conteúdo entra no Diário ou na IA externa por existir uma permissão de leitura. |
+| P2 • estudos | Avaliar Classroom, Drive, Docs, Tasks, GitHub, Trello e Notion para prazos, materiais e tarefas. Incluir cálculos e pequenas listas de despesas apenas se úteis à rotina. | Conectar uma conta de cada vez e permitir remover o vínculo. Um prazo importado aponta para sua fonte e não é duplicado. |
+| P2 • bem-estar | Estudar Health Connect, HealthKit e relógios para passos, distância, sono, treino, hidratação, pausas e frequência cardíaca. | Autorizações por categoria e revogação simples. Acompanhamento sem diagnóstico, metas obrigatórias ou ganhos de idade. |
+| P2 • ambiente e acessibilidade | Explorar luz, proximidade, NFC, movimento, fones, vibrações, lanterna e reconhecimento de atividade. Adaptar a cena ao ambiente e permitir desativar efeitos. | Reações coerentes, sem leitura contínua desnecessária, com alternativa manual. |
+| P2 • sistema | Estudar widget, tela bloqueada sem dados íntimos, atalhos rápidos, bolha opcional e assistente padrão. Avaliar ativação por voz apenas onde o sistema e o usuário permitirem. | Microfone identificável, modo silencioso, pausa imediata e comportamento seguro durante a direção. |
+| Exploração • mídia e casa | Avaliar reprodução autorizada em serviços de música, vídeos e podcasts, TVs e dispositivos Matter ou Home Assistant. Começar por luzes e cenas reversíveis. | Confirmar disponibilidade da API e do dispositivo. Restringir cada comando ao equipamento autorizado. |
+
+**Exemplos de uso para validar com pessoas reais**
+
+- “Bom dia” poderia combinar agenda, clima e o relato da cidade. A pessoa escolhe o que pode ser lido em voz alta.
+- “Vamos estudar” poderia iniciar foco, apresentar a próxima tarefa e abrir o material escolhido.
+- “Vamos jogar basquete” poderia sugerir uma rota e perguntar na volta se vale criar uma memória.
+- “Boa noite” poderia revisar o dia e preparar o despertador sem alterar o aparelho em silêncio.
+
+A presença de uma marca nesta lista indica uma possibilidade de integração. Disponibilidade, custos, licenças, políticas das lojas e suporte por sistema ainda precisam ser verificados.
+
 ## Segundo escopo
 
 O texto original termina no título do segundo escopo. O que já foi descrito em outros trechos está separado abaixo das propostas de implementação. Não há regras fechadas de combate, pontuação ou monetização.

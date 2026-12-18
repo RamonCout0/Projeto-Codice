@@ -117,3 +117,16 @@ Os testes do servidor rodam com `node --test projeto/servicos/contas/servidor.te
 | Falha de comunicação | Entre de novo, pare a API com `Ctrl+C` e toque em **Atualizar lista**. |
 
 Guarde apenas prints das telas, sem mostrar senha, JWT ou segredo.
+
+## Continuidade da NAVI
+
+O perfil da conta continua em `/perfil`. O Diário possui um fluxo separado, acionado pela pessoa no [painel de privacidade](../../../.github/README.md#proteção-e-troca-de-celular).
+
+| Pedido com JWT | Resultado |
+| --- | --- |
+| GET /continuidade | Versão zero quando não existe cópia, ou versão, data e pacote cifrado da própria conta. |
+| PUT /continuidade | Recebe a versão anterior e o pacote em base64. Retorna nova versão e data. Rejeita versão desatualizada com 409 e corpo acima de 4 MiB com 413. |
+
+O aplicativo usa AES-GCM com chave aleatória de 256 bits e autentica também o usuário e o número de versão. A API recebe o pacote cifrado. A chave de recuperação fica com a pessoa. O servidor mantém um arquivo por conta em `CODICE_DADOS`, com substituição por renomeação. O controle de versão foi implementado para um processo Node. Ao hospedar, mantenha a pasta persistente e protegida, com cópias operacionais e transporte HTTPS. Não use dados pessoais em demonstrações.
+
+Para validar, rode `node --test servidor.test.mjs` aqui. Em `projeto/aplicativo`, execute `dart tool/verificar_troca.dart` com Node no PATH. A verificação cria uma API temporária em loopback, registra um usuário fictício e recupera 50 ensinamentos após novo login.

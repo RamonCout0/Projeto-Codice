@@ -40,7 +40,7 @@ tempo de caminhada (praça↔biblioteca 4 min, praça↔café 3, biblioteca↔ca
 
 Não há senha nem token. Cada instalação do app gera um par de chaves
 **Ed25519**, manda a pública no registro e assina cada pedido com a privada.
-Como nenhum segredo trafega, HTTP dentro da rede privada não expõe credencial.
+A chave privada não é enviada nas consultas à cidade. Quando a pessoa cria uma cópia protegida no serviço de contas, a semente e o ID da cidade podem seguir cifrados para recuperação no mesmo servidor. Os fatos da simulação continuam em memória.
 
 O texto assinado tem quatro linhas:
 

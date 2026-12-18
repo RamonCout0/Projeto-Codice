@@ -36,6 +36,14 @@ O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluet
 - [Ações da conversa](../aplicativo/lib/funcionalidades/conversa/apresentacao/acoes_conversa.dart) usa síntese de fala do dispositivo. O canal `codice/assistente` abre as interfaces nativas por intenções Android. O app recebe o texto do reconhecimento, sem gravar um arquivo de áudio próprio.
 - [Mapa local](../aplicativo/lib/funcionalidades/navicity/apresentacao/mapa.dart) combina o canal de localização com as leituras de pressão, rotação e campo magnético. A confirmação social usa o serviço de encontros, sem envio das coordenadas.
 
+## Conta, bloqueio e continuidade
+
+A tela [Privacidade e conta](../aplicativo/lib/funcionalidades/conta/apresentacao/privacidade.dart) reúne o bloqueio Android, os atalhos e a cópia manual. O [bloqueio](../aplicativo/lib/app/bloqueio.dart) usa o canal nativo `codice/protecao`. A ativação, desativação e abertura protegida pedem autenticação do dispositivo.
+
+O [pacote](../aplicativo/lib/funcionalidades/conta/dados/copia.dart) preserva datas em UTC e reconstrói o horário local. [Continuidade](../aplicativo/lib/funcionalidades/conta/dados/continuidade.dart) coordena conta, apelidos, identidade da cidade e importação transacional do Diário vazio. A criptografia protege a cópia remota. O SQLite usado para consultas locais continua sem criptografia própria.
+
+A lista de atalhos é uma preferência da instalação. A tela de permissões do sistema é a autoridade para conceder ou revogar acessos Android.
+
 ## Dados e compatibilidade
 
 | Origem anterior | Comportamento na primeira abertura |

@@ -43,5 +43,11 @@ class NaviEncontrado {
     this.apelido,
   });
 
+  String get impressao => switch (tom) {
+    "amistoso" => "Gostei da companhia!",
+    "hostil" => "Prefiro manter distância.",
+    _ => "Ainda estou conhecendo.",
+  };
+
   String get comoChamar => apelido ?? nome;
 }

@@ -21,9 +21,6 @@ class EncontrosTela extends StatelessWidget {
     final cidade = context.watch<CidadeNavi>();
     final nome = context.watch<Sessao>().perfil.nome;
     final navis = cidade.encontros;
-    final media = navis.isEmpty
-        ? 0
-        : navis.map((n) => n.afinidade).reduce((a, b) => a + b) ~/ navis.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,8 +68,7 @@ class EncontrosTela extends StatelessWidget {
                     cor: Cores.rosa,
                     titulo:
                         '${navis.length} ${navis.length == 1 ? 'NAVI conhecido' : 'NAVIs conhecidos'}',
-                    texto: 'afinidade média de $media%. Toque em um para dar um apelido.',
-                    progresso: media / 100,
+                    texto: "Toque em um NAVI para ler o relato do encontro.",
                   ),
                   const SizedBox(height: 16),
                   for (final navi in navis) ...[
@@ -80,7 +76,7 @@ class EncontrosTela extends StatelessWidget {
                       icone: Ic.navi,
                       lider: FotoNavi(cor: navi.cor, gm: navi.gm, tamanho: 52),
                       titulo: navi.apelido == null ? navi.nome : '${navi.apelido}  (${navi.nome})',
-                      subtitulo: '${navi.quando} · ${navi.ultimaArea} · afinidade ${navi.afinidade}%',
+                      subtitulo: "${navi.quando} · ${navi.ultimaArea} · ${navi.impressao}",
                       onTap: () => Navigator.pushNamed(
                         context,
                         Rotas.naviEncontrado,

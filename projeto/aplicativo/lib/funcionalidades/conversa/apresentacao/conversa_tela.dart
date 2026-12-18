@@ -1,4 +1,7 @@
+import '../dados/assistente_local.dart';
+
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/funcionalidades/conta/estado/sessao.dart';
 import 'package:provider/provider.dart';
@@ -25,7 +28,9 @@ class ConversaTela extends StatefulWidget {
 
 class _ConversaTelaState extends State<ConversaTela> {
   final _mensagens = [
-    Mensagem.daNavi('oi! me conta alguma coisa. eu aprendo com você.'),
+    Mensagem.daNavi(
+      'oi! me conta alguma coisa. eu aprendo com você. digite /ajuda para consultar o diário.',
+    ),
   ];
   final _campo = TextEditingController();
   final _rolagem = ScrollController();
@@ -44,18 +49,12 @@ class _ConversaTelaState extends State<ConversaTela> {
   int _pausa = 0;
   Timer? _relogio;
 
-  @override
-  void initState() {
-    super.initState();
-    // Assim que a aba existe, o Gemma já lê a personalidade e o diário.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _gemma().aquecer(_instrucoes(), _mensagens);
-    });
-  }
-
   ConversaGemma _gemma() {
     final ajustes = context.read<Ajustes>();
-    return ConversaGemma(endereco: ajustes.enderecoOllama, modelo: ajustes.modelo);
+    return ConversaGemma(
+      endereco: ajustes.enderecoOllama,
+      modelo: ajustes.modelo,
+    );
   }
 
   /// Personalidade (elemento, traços, gostos), a vida do NAVI no app e o
@@ -139,6 +138,23 @@ class _ConversaTelaState extends State<ConversaTela> {
     if (texto.isEmpty || _respondendo) return;
     _campo.clear();
 
+    final local = consultarDiario(texto, context.read<EstadoCodice>().memorias);
+    if (local != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Consulta local'),
+          content: SingleChildScrollView(child: SelectableText(local)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Fechar'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final gemma = _gemma();
     final instrucoes = _instrucoes();
     final historico = [..._mensagens, Mensagem.daPessoa(texto)];

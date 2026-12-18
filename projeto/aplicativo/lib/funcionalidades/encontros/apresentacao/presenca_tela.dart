@@ -1,6 +1,10 @@
+import '../dados/navides.dart';
+
 import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../dados/presenca.dart';
 
 class PresencaTela extends StatefulWidget {
@@ -16,6 +20,29 @@ class _PresencaTelaState extends State<PresencaTela> {
   String? _meuCodigo;
   final _encontrados = <String>{};
   String? _aviso;
+  bool _tocando = false;
+  Future<void> _saudar(String outro) async {
+    final meu = _meuCodigo;
+    if (meu == null || _tocando) return;
+    final gesto = saudacao(meu, outro);
+    setState(() {
+      _tocando = true;
+      _aviso = 'Navidês · ${gesto.texto}';
+    });
+    try {
+      for (final pausa in gesto.pausas) {
+        await Future<void>.delayed(Duration(milliseconds: pausa));
+        if (!mounted ||
+            _meuCodigo != meu ||
+            ModalRoute.of(context)?.isCurrent != true)
+          return;
+        await SystemSound.play(SystemSoundType.click);
+      }
+    } finally {
+      if (mounted) setState(() => _tocando = false);
+    }
+  }
+
   bool _pedindo = false;
 
   Future<void> _iniciar() async {
@@ -119,7 +146,14 @@ class _PresencaTelaState extends State<PresencaTela> {
           ListTile(
             leading: const Icon(Icons.bluetooth_connected),
             title: Text('NAVI $codigo'),
-            subtitle: const Text('Detectado nesta busca'),
+            subtitle: Text(
+              _meuCodigo == null
+                  ? 'Detectado nesta busca'
+                  : 'Ouvir saudação em Navidês',
+            ),
+            onTap: _meuCodigo == null || _tocando
+                ? null
+                : () => _saudar(codigo),
           ),
         if (_assinatura != null && _encontrados.isEmpty)
           const Padding(

@@ -72,12 +72,10 @@ class DetalheNaviTela extends StatelessWidget {
                   ),
                 if (atual.gm) const SizedBox(height: 12),
                 Text(
-                  'afinidade ${atual.afinidade}% · ${tomEmTexto(atual.tom)} · '
+                  "${atual.impressao} · "
                   '${atual.encontros} ${atual.encontros == 1 ? 'encontro' : 'encontros'}',
                   style: TextStyle(color: Cores.roxoClaro, fontSize: 13),
                 ),
-                const SizedBox(height: 8),
-                BarraProgresso(atual.afinidade / 100, cor: atual.cor, altura: 8),
                 const SizedBox(height: 16),
                 Text('«${atual.relato}»', style: Estilos.corpoSuave),
                 const SizedBox(height: 22),

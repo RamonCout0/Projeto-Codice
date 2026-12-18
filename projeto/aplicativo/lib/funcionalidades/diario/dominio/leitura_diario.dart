@@ -1,5 +1,13 @@
 class LeituraDiario {
   static const Map<String, List<String>> pistas = {
+    'compromisso': [
+      'reunião',
+      'reuniao',
+      'consulta',
+      'compromisso',
+      'agend',
+      'entrevista',
+    ],
     'prova': ['prova', 'exame', 'estud'],
     'sono': ['dormi', 'sono', 'olho', 'acordei', 'cansad'],
     'Bia': ['bia'],

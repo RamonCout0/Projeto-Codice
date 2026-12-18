@@ -1,0 +1,31 @@
+import '../../diario/modelos/memoria.dart';
+
+/// Consulta explícita ao diário. O resultado não entra no histórico da IA.
+String? consultarDiario(String entrada, List<Memoria> memorias) {
+  final comando = entrada.trim().toLowerCase();
+  if (comando == '/ajuda')
+    return 'Use /agenda para listar compromissos ou /lembrar seguido de um assunto.';
+  final agenda = comando == '/agenda';
+  if (!agenda && comando != '/lembrar' && !comando.startsWith('/lembrar '))
+    return null;
+  final termo = agenda ? 'compromisso' : comando.substring(8).trim();
+  if (termo.isEmpty) return 'Qual assunto? Experimente /lembrar prova.';
+  final lista =
+      memorias
+          .where(
+            (m) => agenda
+                ? m.etiquetas.any((e) => e.toLowerCase() == termo)
+                : m.busca.contains(termo),
+          )
+          .toList()
+        ..sort((a, b) => b.quando.compareTo(a.quando));
+  if (lista.isEmpty)
+    return agenda
+        ? 'Não encontrei registros com a etiqueta compromisso.'
+        : 'Ainda não encontrei esse assunto no diário.';
+  return [
+    'Registros recentes do diário (data de escrita)',
+    for (final m in lista.take(5))
+      '• ${m.quando.day}/${m.quando.month}/${m.quando.year} — ${m.texto}',
+  ].join('\n');
+}

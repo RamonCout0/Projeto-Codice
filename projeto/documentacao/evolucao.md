@@ -32,7 +32,7 @@ API `/api/chat` e mostra a resposta conforme ela vai sendo escrita
 
 - A NAVI recebe uma instrução de sistema montada a partir do **perfil**
   (veja abaixo), da **vida dela no app** (lugares da Cidade e NAVIs que
-  conheceu nos Encontros) e das **memórias do Diário**. O histórico da
+  conheceu nos Encontros) e das **lembranças pessoais selecionadas para o envio**. O histórico da
   conversa vai junto em cada pergunta.
 - Regras do prompt: quando perguntam sobre ela, conta algo concreto da
   própria vida antes de perguntar; sobre a pessoa, usa só o que está escrito

@@ -29,6 +29,13 @@ O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluet
 | Administrar | A lista abre o diálogo de edição, exige confirmação para exclusão e busca em texto e etiquetas. [memorias_tela.dart](../aplicativo/lib/funcionalidades/diario/apresentacao/memorias_tela.dart) |
 | Relembrar | A tela de leitura usa a mesma coleção, a voz do dispositivo e o acelerômetro quando a pessoa ativa o gesto. [revisitar_memoria.dart](../aplicativo/lib/funcionalidades/diario/apresentacao/revisitar_memoria.dart) |
 
+## Aprendizado e comunicação com o aparelho
+
+- [Memoria](../aplicativo/lib/funcionalidades/diario/modelos/memoria.dart) usa a etiqueta `pessoal` para identificar ensinamentos. O cálculo de textos distintos não muda o esquema SQLite. Registros antigos sem a etiqueta permanecem consultáveis e podem ser reclassificados.
+- [Seleção de contexto](../aplicativo/lib/funcionalidades/conversa/dados/aprendizado.dart) ordena por correspondência lexical e data. A tela permite revisar os candidatos antes de montar a instrução. A contagem de idade independe dessa seleção.
+- [Ações da conversa](../aplicativo/lib/funcionalidades/conversa/apresentacao/acoes_conversa.dart) usa síntese de fala do dispositivo. O canal `codice/assistente` abre as interfaces nativas por intenções Android. O app recebe o texto do reconhecimento, sem gravar um arquivo de áudio próprio.
+- [Mapa local](../aplicativo/lib/funcionalidades/navicity/apresentacao/mapa.dart) combina o canal de localização com as leituras de pressão, rotação e campo magnético. A confirmação social usa o serviço de encontros, sem envio das coordenadas.
+
 ## Dados e compatibilidade
 
 | Origem anterior | Comportamento na primeira abertura |

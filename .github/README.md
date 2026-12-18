@@ -1,81 +1,51 @@
 # Projeto Códice
 
-## A jornada da NAVI
+**NAVI • Nuvem Assistencial de Virtualização Interativa**
 
-**E se o seu diário pudesse perguntar como foi a prova que você tanto estudou para fazer?** No Códice, você cria uma companheira digital, escolhe sua personalidade e decide o que ela pode guardar. Enquanto você escreve sua história, a NAVI constrói a dela.
+A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos sábados, precisa que você conte. Essa diferença guia o Códice, um diário pessoal em Flutter com uma companheira digital que cresce dos 8 aos 18 anos e participa de uma cidade simulada.
 
-Imagine que você registrou uma visita à biblioteca. Hoje, já pode procurar essa lembrança ou conversar sobre ela por texto. Aos 14 anos, a NAVI também pode conhecer alguém na Biblioteca Velha da NAVICity. A ideia para o futuro é que ela reconheça sua pergunta pelo microfone e responda em voz alta, com uma voz que amadurece junto com ela.
+**Você decide o que ensinar.** Uma nota pode ficar no Diário sem influenciar a personagem. Quando marca uma lembrança como pessoal, ela passa a contar para o crescimento e pode ser sugerida em conversas.
 
-| Quero… | Por onde começar |
+[Ver as telas](#por-dentro-do-códice) · [Experimentar no Windows](#como-experimentar-no-windows) · [Serviços](#como-ligar-os-serviços-no-powershell) · [Responsabilidades](#responsabilidades) · [Testes](#testes-e-manutenção)
+
+> **[Roteiro do Códice • escopos 1 e 2](../projeto/documentacao/ROTEIRO.md)** reúne a visão original, as entregas em aberto, as decisões de produto e as sugestões da equipe. Esta página descreve a versão atual da branch `main_atualizada`, em desenvolvimento para Android e web.
+
+## Primeiros cinco minutos
+
+1. **Conheça a Iris.** Na abertura, toque em **Conhecer o Códice com Iris**. Os cinco passos explicam o Diário, a conversa, a cidade e a vida adulta. Reabra em **Menu → Guia da Iris**.
+2. **Entre sem conta.** Escolha **já tenho um códice → entrar sem conta**. Em **Personalidade**, escolha como chamar sua NAVI e configure elemento e traços.
+3. **Experimente os dois tipos de registro.** Salve “Preciso comprar uma bola de basquete” como nota. Depois escreva “Eu jogo basquete aos sábados com amigos” e marque **Ensinar à NAVI**. O Diário contém dois textos e o crescimento registra um aprendizado.
+4. **Confira a diferença.** Na Conversa, use `/lembrar basquete` para consultar os dois registros. Depois, `/aprendi` lista até cinco memórias pessoais e o total de aprendizados distintos. Os comandos locais funcionam sem o Ollama.
+5. **Puxe assunto.** Toque na pergunta do dia na Home para abrir o Diário ou digite `/pergunta` na Conversa. O tema varia com o dia, as etiquetas pessoais e os registros ensinados.
+
+### Já usava outra versão?
+
+Os textos antigos permanecem no Diário. A idade agora considera somente registros com a etiqueta **pessoal**. Se nenhum estiver marcado, a NAVI volta aos 8 anos. Uma etiqueta antiga com esse nome também conta. Para revisar, abra o contador de memórias e escolha **Opções da memória → Editar → Ensinar à NAVI**. Desmarcar, editar ou excluir pode reduzir a idade e fechar as abas sociais. O recálculo preserva o conteúdo dos outros registros.
+
+## Inteligência, memória e voz
+
+| Recurso | O que acontece | O que você controla |
+| --- | --- | --- |
+| Conhecimento geral | O Gemma roda no computador ou servidor com Ollama. Pode usar o que aprendeu no treinamento. | Configure o destino. Um servidor local pode operar sem internet após a instalação, mas o celular precisa alcançá-lo. |
+| Conhecimento pessoal | O app sugere até seis registros pessoais, priorizando palavras em comum, data e temas como hobbies, valores e orientações. | Revise a seleção antes do envio. É possível desmarcar tudo ou cancelar. |
+| Crescimento | Cinco textos pessoais distintos equivalem a um ano. Respostas do modelo, tempo online, passos e eventos da cidade não somam idade. | Só a confirmação de um registro pessoal ou sua edição muda essa contagem. |
+| Comportamento | As instruções pedem curiosidade na infância, opiniões próprias na adolescência e iniciativa na fase adulta. | O perfil é configurável. A resposta pode variar porque depende do modelo. A IA não é retreinada com o Diário. |
+| Aparência | A escala da NAVI aumenta na Home. Aos 18, o controle no canto do palco permite escolher a escala infantil, adolescente ou adulta. | A preferência visual fica salva no aparelho e não altera a idade. |
+
+### Conversar por voz e usar os aplicativos do Android
+
+Na aba **Conversa**, os controles ficam acima do campo de texto. O rascunho pode seguir caminhos independentes.
+
+| Controle | Como usar |
 | --- | --- |
-| Entender a proposta | [Primeira etapa](#primeira-etapa) · [Segunda etapa](#segunda-etapa) · [Ideias para o futuro](#ideias-para-o-futuro) |
-| Ver o aplicativo | [Galeria e passeio pelas telas](#por-dentro-do-códice) · [Recursos disponíveis](#o-que-já-funciona) |
-| Entender como ela pensa, ouve e fala | [IA, memória e voz](#ia-memória-e-voz) |
-| Rodar pela primeira vez | [Instalação](#como-experimentar-no-windows) · [Serviços opcionais](#como-ligar-os-serviços-no-powershell) · [Solução de problemas](#se-algo-não-funcionar) |
-| Apresentar o projeto | [Demonstração](#roteiro-de-demonstração) · [Dados e limites](#dados-e-limites) |
-| Desenvolver ou revisar | [Responsabilidades](#responsabilidades) · [Arquitetura](#arquitetura-e-integrações) · [Testes](#testes-e-manutenção) |
+| Microfone | Aceite abrir o reconhecimento de fala em português brasileiro. A transcrição é anexada ao rascunho para revisão. O Android pode usar a rede mesmo com a preferência por reconhecimento local. |
+| Marcador | Guarde um rascunho de pelo menos cinco palavras no Diário. A caixa **Ensinar à NAVI** define se ele conta para o crescimento. Não é preciso enviar ao chat. |
+| Enviar | Envie texto ao modelo ou execute um comando local. Enviar uma mensagem não cria uma memória automaticamente. |
+| Alto-falante | Ouça ou interrompa a última resposta. A síntese do aparelho usa português brasileiro e ajusta altura e velocidade pela idade. Timbre e qualidade dependem das vozes instaladas. O avatar acompanha o período da fala. |
+| Mais opções | Abra o calendário com o título preenchido, o aplicativo de alarmes com uma descrição ou o compartilhamento de uma nota. Confira os dados e finalize no aplicativo escolhido. |
+| Limpar conversa | Com o teclado recolhido, use o ícone no palco depois de uma conversa. A ação limpa o histórico da tela e preserva o Diário. Não remove dados que já chegaram ao servidor. |
 
-### Primeira etapa
-
-**Dos 8 aos 18 anos, a pergunta é “O que aprendemos juntos?”** A [visão do produto](../projeto/documentacao/visao-do-produto.md) organiza a experiência em três momentos. As idades são da personagem.
-
-| Momento | O que você faz | O que muda para a NAVI |
-| --- | --- | --- |
-| 🌱 Infância · 8 a 13 anos | Escolhe nome, elemento e traços. Escreve, revisa etiquetas e confirma o que quer guardar. | Começa com o diário vazio. Pode usar o que você escreveu para responder por texto. A cada cinco registros distintos, ganha um ano. |
-| 🏙️ Adolescência · 14 a 17 anos | Abre a Cidade, explora lugares, acompanha encontros e dá apelidos. No Android, pode procurar outra NAVI por Bluetooth. | Aos 30 registros distintos, passa a participar da NAVICity. Os encontros geram relatos e influenciam a afinidade. |
-| 🌟 Vida adulta · 18 anos | Revê o caminho percorrido e continua escrevendo e conversando. | Aos 50 registros distintos, a Home sinaliza o fim da etapa. A idade fica limitada a 18. A autonomia plena descrita na visão ainda precisa de regras próprias. |
-
-**O que significa aprender aqui?** A idade acompanha a quantidade de textos distintos. A conversa recebe lembranças como contexto. A simulação calcula afinidades e acontecimentos. São três mecanismos separados. Por exemplo, guardar uma lembrança muda o Diário, enquanto a amizade com outra NAVI depende dos encontros.
-
-**O que ainda está em construção nesta etapa?**
-
-- **Assistência pessoal.** A consulta local encontra compromissos etiquetados. Falta transformar “sexta às 15h” em uma data que a pessoa possa conferir e autorizar como lembrete individual.
-- **Descoberta do mundo.** O GPS compara posições com lugares marcados à mão. O reconhecimento automático de locais reais continua em aberto.
-- **Vida social.** Já há saudações curtas em Navidês e confirmação mútua de encontros. Falta uma conversa mais expressiva entre personagens, influenciada pelo temperamento e pela história da amizade.
-- **Continuidade.** A cidade avança com o servidor em execução. Preservar a simulação entre reinícios e reconciliar alterações feitas sem rede continuam pendentes.
-- **Validação.** A busca por Bluetooth, o GPS e os demais sensores precisam de testes em aparelhos reais. A existência do código não garante compatibilidade com todos os modelos.
-
-### IA, memória e voz
-
-Existem três formas de interação. Os comandos locais pesquisam o Diário. O modelo de linguagem produz respostas livres. O leitor de voz pronuncia uma lembrança já escrita. Hoje, cada um tem uma função diferente.
-
-| Pergunta | Como funciona hoje | Próximo passo proposto |
-| --- | --- | --- |
-| Ela entende o que eu digito? | O app envia a conversa ao Gemma pelo Ollama. O padrão é `gemma3:1b`. | Ajustar vocabulário, iniciativa e extensão das respostas conforme a fase. Remover a orientação fixa de agir como criança quando a NAVI cresce. |
-| Ela se lembra de mim? | O modelo recebe o perfil, o histórico da conversa, as memórias e informações da cidade. Não há treinamento individual a cada entrada. | Selecionar lembranças relevantes e permitir que a pessoa confira quais serão usadas antes do envio. |
-| Posso falar pelo microfone? | A conversa aceita texto. O app ainda não transcreve a fala. | Adicionar um botão para falar, autorização de microfone, indicação de gravação, cancelamento e revisão da transcrição em português brasileiro. |
-| Ela fala comigo? | Em Revisitar memórias, o sistema lê o texto em `pt-BR` usando uma voz disponível no aparelho. | Ler as respostas da conversa, permitir interrupção e coordenar voz, boca e expressão do avatar. |
-| A voz muda com a idade? | A idade não altera o áudio. | Preservar uma identidade vocal e variar gradualmente timbre, altura, ritmo, pausas e entonação. Oferecer prévia e opção de manter uma voz fixa. |
-| O que funciona sem o computador? | Diário e consultas locais. A leitura em voz alta depende do motor e das vozes instaladas. | Avaliar reconhecimento e síntese locais em aparelhos compatíveis, com uso de rede claramente indicado. |
-
-**Experiência de voz proposta.** Imagine a mesma NAVI falando sobre uma prova em três fases. Estes exemplos ilustram a direção de escrita. Ainda não existem gravações ou vozes por idade no app.
-
-| Fase | Exemplo de resposta | Direção de voz |
-| --- | --- | --- |
-| 8 anos | “E aí, como foi a prova? Caiu aquela questão que você me mostrou?” | Curiosa, leve, com pequenas pausas entre as perguntas. |
-| 14 anos | “Você comentou que a última questão era difícil. Deu tempo de terminar?” | Mais firme, com ritmo espontâneo e menos pressa. |
-| 18 anos | “Como você se sentiu depois da prova? Se quiser, a gente pode revisar o que ficou em dúvida.” | Timbre um pouco mais grave, cadência tranquila e pausas naturais. |
-
-Para que a mudança soe natural, a proposta é comparar amostras da mesma frase em cada fase com falantes de português brasileiro. A voz deve continuar reconhecível. A pessoa precisa poder interromper a fala, usar apenas texto e decidir separadamente se quer salvar algo no Diário. O motor de voz e o tratamento do áudio ainda precisam ser definidos.
-
-### Segunda etapa
-
-**Depois dos 18, a pergunta passa a ser “Quem eu escolho ser?”** A [referência de domínio da NAVICity](../projeto/servicos/navicity/docs/contexto-codice.md) prevê uma índole entre **Luz e Trevas**, influenciada por escolhas. Esse é o ponto documentado para a segunda etapa. O funcionamento abaixo é uma proposta para discussão.
-
-Imagine que a NAVI prometeu acompanhar uma amiga à praça e recebe um convite para explorar um lugar novo. Ela cumpre o combinado, convida a amiga ou muda de plano? Um relato posterior poderia mostrar como a escolha afetou a relação. Assim, a pessoa perceberia a personalidade pelas consequências das decisões.
-
-Antes de implementar, a equipe precisa definir quais decisões cabem à NAVI, quando consultar a pessoa, como registrar consequências e se uma escolha pode ser reparada. A índole seria uma característica da personagem. O conteúdo íntimo do Diário não deve servir para julgar quem escreve.
-
-### Ideias para o futuro
-
-As possibilidades abaixo ainda não têm etapa ou data de entrega definidas. A documentação consultada não estabelece um terceiro escopo fechado.
-
-| Ideia | Como apareceria no cotidiano | Decisão em aberto |
-| --- | --- | --- |
-| Cidade que evolui com a comunidade | Uma área ganha uma fonte, um jardim ou uma oficina conforme os encontros e elementos das NAVIs. | Como equilibrar a participação de quem mora em regiões com poucos jogadores? |
-| Exploração por movimento | Caminhadas poderiam revelar partes da cidade. | Como oferecer uma alternativa equivalente para pessoas com mobilidade reduzida? |
-| Memória de longo prazo | A NAVI poderia montar uma retrospectiva de um período escolhido pelo usuário. | Como permitir revisão, correção e exclusão sem reintroduzir lembranças apagadas? |
-| Companheira por voz | A pessoa conversa de mãos livres e pode voltar ao texto a qualquer momento. | Como equilibrar naturalidade, privacidade, bateria e tempo de resposta? |
+O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em voz alta depende do suporte do dispositivo. A conversa por voz funciona por turnos, com revisão antes do envio e reprodução sob demanda.
 
 ## Por dentro do Códice
 
@@ -104,21 +74,21 @@ Em **Menu → Personalidade**, o nome, o elemento e os traços influenciam a for
 
 ### O que muda dos 8 aos 18 anos
 
-| Memórias distintas | Idade da NAVI | Experiência |
+| Memórias pessoais distintas | Idade da NAVI | Experiência |
 | ---: | --- | --- |
 | 0 a 29 | 8 a 13 anos | A criança conhece a pessoa pelo Diário. As abas Cidade e Encontros mostram quantas memórias faltam. |
 | 30 a 49 | 14 a 17 anos | A cidade abre. A NAVI encontra outras personagens e a pessoa pode acompanhar relatos, dar apelidos e explorar o mapa no Android. |
 | 50 ou mais | 18 anos | A Home indica a conclusão da primeira etapa. O diário continua recebendo memórias e a idade para de aumentar. |
 
-A idade acompanha a quantidade atual de textos distintos. Editar uma lembrança pode alterar a contagem se criar ou remover uma repetição. Excluir pode reduzir a idade e fechar novamente as abas. O Diário preserva textos repetidos. Para a idade, textos iguais após normalizar maiúsculas, espaços e pontuação contam uma vez. A conclusão indica o marco de crescimento da personagem.
+A idade acompanha a quantidade atual de textos pessoais distintos. Editar uma lembrança pode alterar a contagem se criar ou remover uma repetição. Excluir pode reduzir a idade e fechar novamente as abas. O Diário preserva textos repetidos. Para a idade, textos iguais após normalizar maiúsculas, espaços e pontuação contam uma vez. A conclusão indica o marco de crescimento da personagem.
 
 ### Uma tarde na biblioteca
 
 1. Escreva “Marquei uma reunião na biblioteca para sexta-feira” no Diário. Revise as sugestões e mantenha a etiqueta **compromisso**.
-2. Confirme a lembrança. A Home atualiza o progresso e a busca do Diário passa a encontrar “biblioteca”.
+2. Marque **Ensinar à NAVI** e confirme a lembrança. A Home atualiza o progresso e a busca do Diário passa a encontrar “biblioteca”.
 3. Abra **Conversa** e digite `/agenda`. A consulta mostra os cinco registros mais recentes com a etiqueta. A data exibida é a da escrita. O app ainda não interpreta “sexta-feira” como data de calendário.
 4. Experimente `/lembrar biblioteca` para pesquisar por texto ou etiqueta. Use `/ajuda` para consultar os comandos. Os resultados aparecem em uma janela local e ficam fora do histórico do chat.
-5. Para uma resposta livre, pergunte “O que eu combinei na biblioteca?”. Nesse modo o app envia ao Ollama configurado o histórico, o perfil, o contexto da cidade e os textos das memórias, inclusive os que não correspondem à pergunta. Configure um destino de confiança antes de usar dados pessoais.
+5. Para uma resposta livre, pergunte “O que eu combinei na biblioteca?”. Nesse modo o app envia ao Ollama configurado o histórico, o perfil, o contexto da cidade e as lembranças que você autorizou nessa mensagem. Configure um destino de confiança antes de usar dados pessoais.
 
 O **Lembrete do Diário** programa um aviso diário de escrita no Android. Os compromissos pesquisados por `/agenda` não geram alarmes individuais.
 
@@ -144,6 +114,21 @@ sequenceDiagram
 ```
 
 **Iris** aparece como guia e como personagem administradora da cidade. O acesso à configuração da GM depende de credencial administrativa. O uso comum do Diário dispensa essa credencial.
+
+### Histórias e amizades
+
+Em **Cidade → Histórias**, consulte os acontecimentos mais recentes. Use **Elogiar** ou **Orientar** em um evento social. Escreva pelo menos cinco palavras. Ao revisar, você escolhe se quer registrar a resposta apenas no Diário ou também ensiná-la à NAVI. O relato automático fica fora da contagem.
+
+No detalhe de **Encontros**, a barra representa a afinidade da sua NAVI. O rótulo considera também quantos contatos a cidade registrou. Um primeiro contato cria um conhecido. Para avançar, valem os dois requisitos da linha mais alta atingida.
+
+| Vínculo | Afinidade mínima | Contatos mínimos |
+| --- | ---: | ---: |
+| Conhecidos | 0% | 1 |
+| Próximos | 45% | 2 |
+| Amigos | 65% | 4 |
+| Melhores amigos | 85% | 8 |
+
+Um contato é um evento de apresentação ou conversa. O vínculo pode mudar se a afinidade cair. A escala é uma regra de apresentação da versão atual.
 
 ### Encontro entre dois celulares
 
@@ -176,7 +161,7 @@ O painel **Sensores ao vivo** usa leituras temporárias. Ele desliga ao pausar o
 | Recurso | Como a pessoa usa | Onde funciona |
 | --- | --- | --- |
 | Diário e memórias | Escreve pelo menos cinco palavras, ajusta as etiquetas e confirma. Pelo contador de memórias, busca por texto ou etiqueta, edita ou exclui um registro. | Android e web, com SQLite local |
-| Crescimento | A NAVI começa aos oito anos e cresce a cada cinco memórias distintas confirmadas, até os dezoito. A Home acompanha as alterações do Diário. | Android e web |
+| Crescimento | A NAVI começa aos oito anos e cresce a cada cinco memórias pessoais distintas confirmadas, até os dezoito. A Home acompanha as alterações do Diário. | Android e web |
 | Revisitar memórias | No arquivo de memórias, abre o ícone do livro para ouvir o texto ou sortear outra lembrança. No Android pode ativar o gesto de agitar. | Leitura conforme as vozes disponíveis no dispositivo. Gesto com acelerômetro |
 | Lembrete de escrita | Em **Configurações → Lembrete do Diário**, escolhe um horário, altera ou desativa o aviso. O Android pode ajustar o instante de entrega para economizar bateria. | Android, com permissão para notificações |
 | Perfil e aparência | Escolhe o nome, o elemento e os traços da NAVI. Pode usar tema claro, noturno ou o tema do aparelho. | Android e web |
@@ -239,7 +224,7 @@ O comando `adb` faz parte do Android SDK Platform Tools. Para a conversa, inicie
 | Sintoma | Primeira verificação |
 | --- | --- |
 | Flutter não encontra `lib/main.dart` | Confirme que o terminal está em `projeto/aplicativo` e que a pasta contém `pubspec.yaml`. |
-| Cidade pede mais memórias | Confira o contador do Diário. A abertura ocorre com 30 textos distintos guardados. |
+| Cidade pede mais memórias | Confira o contador do Diário. A abertura ocorre com 30 textos pessoais distintos guardados. |
 | Cidade indisponível | Teste `http://127.0.0.1:8080/saude` no computador, confira o relógio do celular e refaça o encaminhamento USB. |
 | Conta funciona e conversa falha | Confira o endereço do Ollama e execute `ollama list` no computador. Verifique se o modelo selecionado existe. |
 | GPS não localiza | Autorize localização precisa e tente ao ar livre. A lista de lugares depende de uma cidade conectada. |
@@ -252,12 +237,12 @@ O comando `adb` faz parte do Android SDK Platform Tools. Para a conversa, inicie
 2. Procure por “biblioteca”, edite a lembrança e acrescente a etiqueta “campus”. Busque pela nova etiqueta.
 3. Feche o app por completo e abra novamente no mesmo dispositivo. Confira o texto editado e a contagem na Home.
 4. Abra o ícone de livro para ouvir o registro. Com duas memórias, experimente o sorteio. Num Android com sensor, ative o gesto de agitar.
-5. Com 30 memórias distintas e os serviços ligados, mostre uma conversa e um acontecimento da cidade. Para demonstrar presença física, abra a busca nos dois Androids por até um minuto.
+5. Com 30 memórias pessoais distintas e os serviços ligados, mostre uma conversa e um acontecimento da cidade. Para demonstrar presença física, abra a busca nos dois Androids por até um minuto.
 
 ## Dados e limites
 
 - O arquivo **codice_memorias.db** usa o esquema v2. A tabela **memorias** guarda identificador, texto, etiquetas, data de criação e texto normalizado para busca. A tabela **migracoes** registra a importação do formato antigo. No Android o banco usa o SQLite da plataforma. Na web usa SQLite WebAssembly, com persistência em IndexedDB por origem.
-- O diário pertence à instalação ou ao perfil do navegador. Quem utiliza a conversa permite que o app envie os textos do Diário e o contexto da conversa ao endereço do Ollama configurado. A NAVICity recebe os dados usados na simulação e na identificação da personagem.
+- O diário pertence à instalação ou ao perfil do navegador. Quem utiliza a conversa permite que o app envie as lembranças selecionadas e o contexto da conversa ao endereço do Ollama configurado. Mesmo ao desmarcar uma lembrança, uma resposta que já a mencionou pode continuar no histórico. Limpe a conversa antes de retomar um assunto privado. A NAVICity recebe os dados usados na simulação e na identificação da personagem.
 - O banco do Diário usa SQLite convencional. As credenciais têm um mecanismo próprio. No Android o app usa armazenamento seguro da plataforma. Na web, em contexto seguro, ele migra as antigas entradas locais para o cofre. Uma página HTTP comum mantém os novos segredos durante a sessão da aba.
 - O servidor da cidade mantém a simulação em memória. Ao reiniciar o serviço, a simulação recomeça. As memórias do Diário continuam no cliente.
 - Modelos VRM e animações de terceiros são importados pela equipe conforme suas licenças. [Orientações sobre os modelos](../projeto/aplicativo/assets/navi_local/LEIA-ME.md)
@@ -271,7 +256,7 @@ O código está organizado pelo que cada parte faz. Para corrigir uma tela, come
 | Abertura do app, abas e acesso por idade | [app](../projeto/aplicativo/lib/app) | Montar os provedores, conectar as telas e controlar a navegação. |
 | Resumo da personagem e progresso | [inicio](../projeto/aplicativo/lib/funcionalidades/inicio) | Apresentar a idade, o crescimento e a novidade mais recente. |
 | Aparência e personalidade | [navi](../projeto/aplicativo/lib/funcionalidades/navi) | Perfil, expressões vetoriais, avatar e importação 3D. |
-| Escrita, busca, idade e leitura em voz alta | [diario](../projeto/aplicativo/lib/funcionalidades/diario) | Confirmar lembranças, persistir no SQLite, contar textos distintos e ler memórias. |
+| Escrita, busca, idade e leitura em voz alta | [diario](../projeto/aplicativo/lib/funcionalidades/diario) | Confirmar lembranças, persistir no SQLite, contar textos pessoais distintos e ler memórias. |
 | Perguntas e respostas | [conversa](../projeto/aplicativo/lib/funcionalidades/conversa) | Distinguir comandos locais de mensagens para o modelo e apresentar a resposta. |
 | Lugares, GPS e relatos | [navicity no Flutter](../projeto/aplicativo/lib/funcionalidades/navicity) | Consultar o servidor, interpretar fatos e manter as marcações locais do mapa. |
 | Proximidade e amizades | [encontros](../projeto/aplicativo/lib/funcionalidades/encontros) | Buscar NAVIs, tocar saudações, confirmar encontros e exibir apelidos. |
@@ -335,9 +320,14 @@ flowchart TD
 
 ## Testes e manutenção
 
+**O que foi verificado nesta entrega:** análise estática de `lib`, `test` e `tool`, 18 verificações Dart sem rede, testes dos serviços Go e Node e montagem do APK de depuração. A montagem não comprova o comportamento em aparelhos reais. Consulte a [matriz de validação](../projeto/documentacao/ROTEIRO.md#validação-antes-de-publicar).
+
+Para repetir as verificações a partir da raiz, execute
+
 ```powershell
 Set-Location projeto/aplicativo
 flutter analyze
+dart tool/verificar_aprendizado.dart
 flutter test
 flutter build apk --debug
 flutter build web --release --no-web-resources-cdn

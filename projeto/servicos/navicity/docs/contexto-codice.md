@@ -1,5 +1,7 @@
 # Contexto: o Códice e onde a NAVICity entra
 
+> Referência histórica do servidor. Para as regras vigentes de aprendizado e o planejamento dos dois escopos, consulte o [roteiro consolidado](../../../documentacao/ROTEIRO.md).
+
 Resumo do projeto-mãe para quem trabalha no servidor. Fontes: repositórios
 `RamonCout0/Projeto-Codice` (entregáveis da disciplina) e
 `RamonCout0/codice-contexto-test` (app experimental, `lib/nucleo.dart`).

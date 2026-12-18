@@ -41,7 +41,9 @@ endereço padrão `http://10.0.2.2:11434` já aponta para o PC. Também dá para
 fixar o endereço na hora de rodar:
 `flutter run --dart-define=OLLAMA_URL=http://192.168.0.10:11434`.
 
-A NAVI recebe as memórias guardadas no Diário junto com cada pergunta.
+O aplicativo propõe até seis lembranças marcadas como pessoais. Revise o que será enviado ao Ollama. O histórico da conversa, o perfil e a cidade também entram no contexto. Comandos locais como `/aprendi`, `/pergunta`, `/agenda` e `/lembrar` dispensam o modelo.
+
+No Android, use o microfone para ditar, o marcador para guardar um rascunho e o alto-falante para ouvir uma resposta. O reconhecimento e a voz dependem do aparelho. Veja o [roteiro de validação](../documentacao/ROTEIRO.md#validação-antes-de-publicar).
 
 ## NAVI em 3D (VRM)
 

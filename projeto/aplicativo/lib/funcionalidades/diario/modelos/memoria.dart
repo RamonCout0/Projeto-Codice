@@ -53,3 +53,13 @@ class Memoria {
     return null;
   }
 }
+
+// A mesma lembrança pode ser guardada várias vezes sem acelerar a idade.
+int contarAprendizados(Iterable<Memoria> registros) {
+  final separador = RegExp(r'[^a-z0-9à-öø-ÿ]+');
+  final distintos = registros
+      .map((m) => m.texto.toLowerCase().replaceAll(separador, ' ').trim())
+      .where((s) => s.isNotEmpty)
+      .toSet();
+  return distintos.length;
+}

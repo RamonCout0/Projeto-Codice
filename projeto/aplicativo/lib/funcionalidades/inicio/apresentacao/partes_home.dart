@@ -287,7 +287,7 @@ class PainelCrescimento extends StatelessWidget {
           Text(
             adulta
                 ? '$nome chegou aos 18: a primeira etapa está completa.'
-                : '${estado.memorias.length} memórias guardadas. Mais '
+                : '${estado.aprendizados} memórias distintas. Mais '
                       '$faltam ${faltam == 1 ? 'memória' : 'memórias'} e $nome '
                       'faz ${estado.idade + 1} anos.',
             style: Estilos.legenda,

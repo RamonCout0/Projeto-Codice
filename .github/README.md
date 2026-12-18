@@ -33,13 +33,13 @@ Em **Menu → Personalidade**, o nome, o elemento e os traços influenciam a for
 
 ### O que muda dos 8 aos 18 anos
 
-| Memórias guardadas | Idade da NAVI | Experiência |
+| Memórias distintas | Idade da NAVI | Experiência |
 | ---: | --- | --- |
 | 0 a 29 | 8 a 13 anos | A criança conhece a pessoa pelo Diário. As abas Cidade e Encontros mostram quantas memórias faltam. |
 | 30 a 49 | 14 a 17 anos | A cidade abre. A NAVI encontra outras personagens e a pessoa pode acompanhar relatos, dar apelidos e explorar o mapa no Android. |
 | 50 ou mais | 18 anos | A Home indica a conclusão da primeira etapa. O diário continua recebendo memórias e a idade para de aumentar. |
 
-A idade acompanha a quantidade atual de registros. Editar uma lembrança preserva a contagem. Excluir pode reduzir a idade e fechar novamente as abas. Hoje o cálculo inclui textos repetidos. A conclusão indica o marco de crescimento da personagem.
+A idade acompanha a quantidade atual de textos distintos. Editar uma lembrança pode alterar a contagem se criar ou remover uma repetição. Excluir pode reduzir a idade e fechar novamente as abas. O Diário preserva textos repetidos. Para a idade, textos iguais após normalizar maiúsculas, espaços e pontuação contam uma vez. A conclusão indica o marco de crescimento da personagem.
 
 ### Uma tarde na biblioteca
 
@@ -122,7 +122,7 @@ Na tela de abertura, toque em **já tenho um códice** e depois em **entrar sem 
 | Recurso | Como a pessoa usa | Onde funciona |
 | --- | --- | --- |
 | Diário e memórias | Escreve pelo menos cinco palavras, ajusta as etiquetas e confirma. Pelo contador de memórias, busca por texto ou etiqueta, edita ou exclui um registro. | Android e web, com SQLite local |
-| Crescimento | A NAVI começa aos oito anos e cresce a cada cinco memórias confirmadas, até os dezoito. A Home acompanha as alterações do Diário. | Android e web |
+| Crescimento | A NAVI começa aos oito anos e cresce a cada cinco memórias distintas confirmadas, até os dezoito. A Home acompanha as alterações do Diário. | Android e web |
 | Revisitar memórias | No arquivo de memórias, abre o ícone do livro para ouvir o texto ou sortear outra lembrança. No Android pode ativar o gesto de agitar. | Leitura conforme as vozes disponíveis no dispositivo. Gesto com acelerômetro |
 | Lembrete de escrita | Em **Configurações → Lembrete do Diário**, escolhe um horário, altera ou desativa o aviso. O Android pode ajustar o instante de entrega para economizar bateria. | Android, com permissão para notificações |
 | Perfil e aparência | Escolhe o nome, o elemento e os traços da NAVI. Pode usar tema claro, noturno ou o tema do aparelho. | Android e web |
@@ -185,7 +185,7 @@ flowchart TD
 | Sintoma | Primeira verificação |
 | --- | --- |
 | Flutter não encontra `lib/main.dart` | Confirme que o terminal está em `projeto/aplicativo` e que a pasta contém `pubspec.yaml`. |
-| Cidade pede mais memórias | Confira o contador do Diário. A abertura ocorre com 30 registros guardados. |
+| Cidade pede mais memórias | Confira o contador do Diário. A abertura ocorre com 30 textos distintos guardados. |
 | Cidade indisponível | Teste `http://127.0.0.1:8080/saude` no computador, confira o relógio do celular e refaça o encaminhamento USB. |
 | Conta funciona e conversa falha | Confira o endereço do Ollama e execute `ollama list` no computador. Verifique se o modelo selecionado existe. |
 | GPS não localiza | Autorize localização precisa e tente ao ar livre. A lista de lugares depende de uma cidade conectada. |
@@ -237,7 +237,7 @@ O comando `adb` faz parte do Android SDK Platform Tools. Para a conversa, inicie
 2. Procure por “biblioteca”, edite a lembrança e acrescente a etiqueta “campus”. Busque pela nova etiqueta.
 3. Feche o app por completo e abra novamente no mesmo dispositivo. Confira o texto editado e a contagem na Home.
 4. Abra o ícone de livro para ouvir o registro. Com duas memórias, experimente o sorteio. Num Android com sensor, ative o gesto de agitar.
-5. Com 30 memórias e os serviços ligados, mostre uma conversa e um acontecimento da cidade. Para demonstrar presença física, abra a busca nos dois Androids por até um minuto.
+5. Com 30 memórias distintas e os serviços ligados, mostre uma conversa e um acontecimento da cidade. Para demonstrar presença física, abra a busca nos dois Androids por até um minuto.
 
 ## Testes e manutenção
 

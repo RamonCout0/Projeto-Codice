@@ -59,14 +59,17 @@ class EstadoCodice extends ChangeNotifier {
   List<Memoria> get memorias => List.unmodifiable(_memorias);
   PerguntaPendente? get pergunta => _pergunta;
 
+  int _aprendizados = 0;
+  int get aprendizados => _aprendizados;
+
   int get idade =>
-      math.min(idadeMaxima, idadeInicial + _memorias.length ~/ memoriasPorAno);
+      math.min(idadeMaxima, idadeInicial + _aprendizados ~/ memoriasPorAno);
 
   static const idadeCidade = 14;
   bool get cidadeLiberada => idade >= idadeCidade;
   int get faltamParaCidade => math.max(
     0,
-    (idadeCidade - idadeInicial) * memoriasPorAno - _memorias.length,
+    (idadeCidade - idadeInicial) * memoriasPorAno - _aprendizados,
   );
 
   String get fase => !cidadeLiberada
@@ -78,14 +81,15 @@ class EstadoCodice extends ChangeNotifier {
   /// 0 a 1: quanto falta para o próximo aniversário.
   double get progressoIdade => idade >= idadeMaxima
       ? 1
-      : (_memorias.length % memoriasPorAno) / memoriasPorAno;
+      : (_aprendizados % memoriasPorAno) / memoriasPorAno;
 
   int get faltamParaCrescer => idade >= idadeMaxima
       ? 0
-      : memoriasPorAno - (_memorias.length % memoriasPorAno);
+      : memoriasPorAno - (_aprendizados % memoriasPorAno);
 
   Future<void> _reler() async {
     final atuais = await _repositorio.listar();
+    _aprendizados = contarAprendizados(atuais);
     _memorias
       ..clear()
       ..addAll(atuais);

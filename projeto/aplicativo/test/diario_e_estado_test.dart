@@ -42,6 +42,11 @@ void main() {
           Memoria('memória $i', {'geral'}, DateTime(2026, 11, 1)),
         );
       }
+      await estado.guardarMemoria(
+        Memoria(' MEMÓRIA   0! ', {'outra'}, DateTime(2026, 11, 3)),
+      );
+      expect(estado.memorias.length, 6);
+      expect(estado.aprendizados, 5);
       expect(estado.idade, 9);
       expect(estado.progressoIdade, 0);
 

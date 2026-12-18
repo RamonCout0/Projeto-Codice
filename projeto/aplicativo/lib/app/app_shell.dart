@@ -1,3 +1,4 @@
+import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -27,19 +28,50 @@ class _AppShellState extends State<AppShell> {
 
   NavigatorState? get _navegadorAtual => _navegadores[_aba].currentState;
 
+  bool? _liberada;
   @override
-  void initState() {
-    super.initState();
-    // Entra na NAVICity com o NAVI da conta (ou do aparelho, sem conta).
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final liberada = context.watch<EstadoCodice>().cidadeLiberada;
+    if (_liberada == liberada) return;
+    _liberada = liberada;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || liberada != _liberada) return;
+      final cidade = context.read<CidadeNavi>();
+      if (!liberada) {
+        cidade.desconectar();
+        return;
+      }
       final sessao = context.read<Sessao>();
-      context.read<CidadeNavi>().conectar(
-        sessao.perfil,
-        conta: sessao.usuario ?? 'local',
-      );
+      cidade.conectar(sessao.perfil, conta: sessao.usuario ?? 'local');
     });
   }
+
+  Widget _convite() => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        children: [
+          Text(
+            'A cidade abre aos 14 anos',
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Memórias que faltam para explorar a NAVICity e conhecer outros NAVIs: ${context.watch<EstadoCodice>().faltamParaCidade}.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () =>
+                _trocarAba(abas.indexWhere((a) => a.rota == Rotas.diario)),
+            child: const Text('Escrever no diário'),
+          ),
+        ],
+      ),
+    ),
+  );
 
   void _trocarAba(int indice) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -81,21 +113,28 @@ class _AppShellState extends State<AppShell> {
           children: [
             const Positioned.fill(child: FundoAmbiente()),
             SafeArea(
-          bottom: false,
-          child: IndexedStack(
-            index: aba,
-            children: [
-              for (var i = 0; i < abas.length; i++)
-                Navigator(
-                  key: _navegadores[i],
-                  onGenerateInitialRoutes: (_, _) => [
-                    Rotas.gerar(RouteSettings(name: abas[i].rota))!,
-                  ],
-                  onGenerateRoute: Rotas.gerar,
-                ),
-            ],
-          ),
-        ),
+              bottom: false,
+              child: IndexedStack(
+                index: aba,
+                children: [
+                  for (var i = 0; i < abas.length; i++)
+                    if (_liberada != true &&
+                        const {
+                          Rotas.cidade,
+                          Rotas.encontros,
+                        }.contains(abas[i].rota))
+                      _convite()
+                    else
+                      Navigator(
+                        key: _navegadores[i],
+                        onGenerateInitialRoutes: (_, _) => [
+                          Rotas.gerar(RouteSettings(name: abas[i].rota))!,
+                        ],
+                        onGenerateRoute: Rotas.gerar,
+                      ),
+                ],
+              ),
+            ),
           ],
         ),
         bottomNavigationBar: SafeArea(

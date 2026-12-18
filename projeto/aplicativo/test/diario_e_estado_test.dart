@@ -32,6 +32,8 @@ void main() {
       final estado = EstadoCodice(repositorio: repositorio);
       expect(estado.memorias, isEmpty);
       expect(estado.idade, 8);
+      expect(estado.cidadeLiberada, isFalse);
+      expect(estado.faltamParaCidade, 30);
       expect(estado.fase, 'criança');
       expect(estado.faltamParaCrescer, EstadoCodice.memoriasPorAno);
 
@@ -49,6 +51,8 @@ void main() {
         );
       }
       expect(estado.idade, EstadoCodice.idadeMaxima); // trava aos 18
+      expect(estado.cidadeLiberada, isTrue);
+      expect(estado.faltamParaCidade, 0);
       expect(estado.fase, 'adulta');
       expect(estado.faltamParaCrescer, 0);
       estado.dispose();

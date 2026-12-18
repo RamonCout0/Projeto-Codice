@@ -13,13 +13,16 @@ class RaizCodice extends StatelessWidget {
   /// Os testes passam uma cidade com servidor simulado.
   final CidadeNavi? cidade;
 
-  const RaizCodice({super.key, this.cidade});
+  final EstadoCodice Function()? criarDiario;
+  const RaizCodice({super.key, this.cidade, this.criarDiario});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => EstadoCodice()..carregar()),
+        ChangeNotifierProvider(
+          create: (_) => (criarDiario?.call() ?? EstadoCodice())..carregar(),
+        ),
         ChangeNotifierProvider(create: (_) => cidade ?? CidadeNavi()),
         ChangeNotifierProvider(create: (_) => NavegacaoAbas()),
         ChangeNotifierProvider(create: (_) => Ajustes()..carregar()),

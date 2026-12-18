@@ -1,3 +1,4 @@
+import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
 // Gera capturas de tela do app em PNG, para conferir o visual sem celular.
 //   CAPTURAS=1 flutter test --update-goldens test/capturas/capturas_test.dart
 // As imagens saem em test/capturas/saida/ (fora do Git). Sem CAPTURAS=1 o
@@ -111,7 +112,7 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('saida/${nome}_$sufixo.png'));
     }
 
-    await t.pumpWidget(RaizCodice(cidade: _cidadeFalsa()));
+    await t.pumpWidget(RaizCodice(cidade: _cidadeFalsa(), criarDiario: _DiarioAdolescente.new));
     await t.pumpAndSettle();
     if (claro) {
       // Liga o tema claro como a pessoa faria: pelo ajuste.
@@ -165,4 +166,9 @@ void main() {
     await t.tap(find.text('Iris · GM'));
     await tirar('13_iris');
   }, skip: !ligado);
+}
+
+class _DiarioAdolescente extends EstadoCodice {
+  @override
+  int get idade => EstadoCodice.idadeCidade;
 }

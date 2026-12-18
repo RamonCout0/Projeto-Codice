@@ -1,3 +1,4 @@
+import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
 import 'dart:convert';
 
 import 'package:codice_app/app/raiz.dart';
@@ -69,7 +70,7 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     SharedPreferences.setMockInitialValues({});
 
-    await t.pumpWidget(RaizCodice(cidade: _cidadeFalsa()));
+    await t.pumpWidget(RaizCodice(cidade: _cidadeFalsa(), criarDiario: _DiarioAdolescente.new));
     await t.pumpAndSettle(); // confere a sessão guardada (não há nenhuma)
     await t.tap(find.text('criar meu NAVI'));
     await t.pumpAndSettle();
@@ -101,4 +102,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('dar um apelido'), findsOneWidget);
   });
+}
+
+class _DiarioAdolescente extends EstadoCodice {
+  @override
+  int get idade => EstadoCodice.idadeCidade;
 }

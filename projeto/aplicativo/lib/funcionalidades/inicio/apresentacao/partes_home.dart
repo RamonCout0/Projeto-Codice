@@ -38,6 +38,11 @@ class CartaoNovidade extends StatelessWidget {
       );
     }
 
+    if (!estado.cidadeLiberada) {
+      return _Cartao(icone:Ic.cidade,cor:Cores.ciano,rotulo:'AOS 14 ANOS',
+        titulo:'Vamos conhecer a NAVICity?',
+        texto:'Memórias até a abertura da cidade: ${estado.faltamParaCidade}.');
+    }
     if (cidade.estado == EstadoCidade.erro && cidade.fatos.isEmpty) {
       return _Cartao(
         icone: Ic.nuvemOff,

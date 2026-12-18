@@ -1,6 +1,8 @@
 import '../dados/repositorio_memorias.dart';
 import '../dados/memorias_sqlite.dart';
+
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
 
@@ -60,7 +62,14 @@ class EstadoCodice extends ChangeNotifier {
   int get idade =>
       math.min(idadeMaxima, idadeInicial + _memorias.length ~/ memoriasPorAno);
 
-  String get fase => idade < 14
+  static const idadeCidade = 14;
+  bool get cidadeLiberada => idade >= idadeCidade;
+  int get faltamParaCidade => math.max(
+    0,
+    (idadeCidade - idadeInicial) * memoriasPorAno - _memorias.length,
+  );
+
+  String get fase => !cidadeLiberada
       ? 'criança'
       : idade < idadeMaxima
       ? 'adolescente'

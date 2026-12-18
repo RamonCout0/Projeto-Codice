@@ -6,7 +6,7 @@ Na abertura, Iris apresenta o aplicativo. [Ver a tela de boas-vindas](../documen
 
 ## Rodando no celular
 
-Precisa do Flutter 3.32+ e do JDK 17. Ative a depuração USB no Android,
+Precisa do Flutter 3.47+ e do Dart 3.13+ (ambiente validado anteriormente com JDK 21). Ative a depuração USB no Android,
 conecte o cabo e, na pasta do projeto:
 
 ```sh
@@ -69,7 +69,7 @@ o rosto: pisca, muda a expressão conforme o humor e mexe a boca enquanto o
 Gemma responde. A foto pequena da NAVI (Diário, Conversa, menu) é tirada do
 próprio modelo depois que ele carrega.
 
-O 3D funciona no Android, no iOS e na web (`flutter run -d edge`). Na web,
+O 3D funciona no Android e na web (`flutter run -d edge`). Na web,
 o que é importado pela tela vale só até fechar a aba, e o `flutter run -d edge`
 abre um navegador limpo a cada execução. Para apresentar, coloque os arquivos em
 [assets/navi_local/](assets/navi_local/LEIA-ME.md) (`modelo.vrm`,

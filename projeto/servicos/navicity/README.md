@@ -64,6 +64,7 @@ id desconhecido recebem o mesmo `401`.
 | POST | `/navis` | `{"chave_publica":"<base64 de 32 bytes>","perfil":{"elemento":"gelo","tracos":["curiosa","calma"]}}` → `201` com `id`, `apelido`, `area`, `estado`, `areas`. Assinado com a chave enviada. `409` se a chave já existe. |
 | GET | `/cidade` | onde o NAVI está agora, os lugares (`id`, `nome`, `tipo`, `presentes`, `voce`) e o relógio da cidade (`agora_s`) |
 | GET/PUT | `/gm/iris` | configuração da Iris (`tracos` 0 a 100 e `personalidade`, até 800 caracteres). Exige `Authorization: Bearer <NAVICITY_ADMIN_TOKEN>`; sem a variável, a rota fica desligada (404). Os traços valem na hora e ficam em `NAVICITY_DADOS/iris.json`. |
+| POST | `/encontros/{par}/{lado}` | SHA-256 hexadecimal dos dois códigos BLE em ordem crescente unidos por uma barra vertical. O lado é 0 para o menor e 1 para o maior. Exige assinaturas de duas NAVIs em até 60 s. Retorna o campo booleano `confirmado`. Aguarde mais de dois minutos entre pares. |
 | GET | `/fatos?desde=N` | `{"fatos":[…],"cursor":N}`: só fatos do NAVI de quem pergunta, do ponto de vista dele |
 
 Tipos de fato: `entrou`, `partiu`, `chegou`, `conheceu`, `conversou`,

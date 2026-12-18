@@ -1,3 +1,4 @@
+import 'guia_iris.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/rotas.dart';
@@ -79,8 +80,7 @@ class MenuLateral extends StatelessWidget {
     final perfil = sessao.perfil;
     return Drawer(
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 22, 18, 16),
@@ -123,6 +123,7 @@ class MenuLateral extends StatelessWidget {
             ),
             const Divider(height: 1),
             const SizedBox(height: 8),
+            _Item(icone:Ic.livroAberto,titulo:'Guia da Iris',subtitulo:'fases, privacidade e primeiros passos',onTap:(){Scaffold.of(context).closeDrawer();abrirGuia(context);}),
             _Item(
               icone: Ic.navi,
               titulo: 'Personalidade',
@@ -153,7 +154,7 @@ class MenuLateral extends StatelessWidget {
               subtitulo: 'o que é o Códice',
               onTap: () => _sobre(context),
             ),
-            const Spacer(),
+            const SizedBox(height:16),
             const Divider(height: 1),
             _Item(
               icone: Ic.sair,

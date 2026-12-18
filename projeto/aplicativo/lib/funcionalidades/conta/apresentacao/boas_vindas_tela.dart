@@ -1,3 +1,5 @@
+import '../../../app/guia_iris.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/rotas.dart';
@@ -50,65 +52,88 @@ class _BoasVindasTelaState extends State<BoasVindasTela> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-              child: Column(
-                children: [
-                  SvgPicture.asset('assets/arte/logo.svg', width: 88, height: 88),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Códice',
-                    style: Estilos.titulo.copyWith(fontSize: 44, letterSpacing: -1.2),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Nuvem Assistencial de Visualização Interativa',
-                    textAlign: TextAlign.center,
-                    style: Estilos.legenda.copyWith(fontSize: 12.5),
-                  ),
-                  const Spacer(),
-                  // A Iris, GM da cidade, recebe quem chega.
-                  FotoNavi(cor: cyber, gm: true, tamanho: 176, redonda: true, humor: Humor.feliz),
-                  const SizedBox(height: 18),
-                  Pilula(
-                    'IRIS · GM da cidade',
-                    icone: Ic.gm,
-                    cor: cyber,
-                    fundo: cyber.withValues(alpha: 0.12),
-                    borda: cyber.withValues(alpha: 0.4),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'um diário onde uma criatura digital\naprende com a convivência.',
-                    textAlign: TextAlign.center,
-                    style: Estilos.corpoSuave.copyWith(height: 1.5),
-                  ),
-                  const Spacer(flex: 2),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    child: sessao.restaurando
-                        ? const Padding(
-                            padding: EdgeInsets.only(bottom: 40),
-                            child: SizedBox.square(
-                              dimension: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                          )
-                        : Column(
-                            key: const ValueKey('botoes'),
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ElevatedButton(
-                                onPressed: () => _abrirSessao(criarConta: true),
-                                child: const Text('criar meu NAVI'),
-                              ),
-                              const SizedBox(height: 10),
-                              OutlinedButton(
-                                onPressed: () => _abrirSessao(criarConta: false),
-                                child: const Text('já tenho um códice'),
-                              ),
-                            ],
+              child: LayoutBuilder(
+                builder: (_, box) => SingleChildScrollView(
+                  child: SizedBox(
+                    height: box.maxHeight.clamp(680.0, double.infinity),
+                    child: Column(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/arte/logo.svg',
+                          width: 88,
+                          height: 88,
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'Códice',
+                          style: Estilos.titulo.copyWith(
+                            fontSize: 44,
+                            letterSpacing: -1.2,
                           ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Nuvem Assistencial de Visualização Interativa',
+                          textAlign: TextAlign.center,
+                          style: Estilos.legenda.copyWith(fontSize: 12.5),
+                        ),
+                        const Spacer(),
+                        // A Iris, GM da cidade, recebe quem chega.
+                        FotoNavi(
+                          cor: cyber,
+                          gm: true,
+                          tamanho: 176,
+                          redonda: true,
+                          humor: Humor.feliz,
+                        ),
+                        const SizedBox(height: 18),
+                        TextButton.icon(
+                          onPressed: () => abrirGuia(context),
+                          icon: const Icon(Icons.auto_stories_outlined),
+                          label: const Text('Conhecer o Códice com Iris'),
+                        ),
+                        const SizedBox(height: 14),
+                        Text(
+                          'um diário onde uma criatura digital\naprende com a convivência.',
+                          textAlign: TextAlign.center,
+                          style: Estilos.corpoSuave.copyWith(height: 1.5),
+                        ),
+                        const Spacer(flex: 2),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: sessao.restaurando
+                              ? const Padding(
+                                  padding: EdgeInsets.only(bottom: 40),
+                                  child: SizedBox.square(
+                                    dimension: 22,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  ),
+                                )
+                              : Column(
+                                  key: const ValueKey('botoes'),
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    ElevatedButton(
+                                      onPressed: () =>
+                                          _abrirSessao(criarConta: true),
+                                      child: const Text('criar meu NAVI'),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    OutlinedButton(
+                                      onPressed: () =>
+                                          _abrirSessao(criarConta: false),
+                                      child: const Text('já tenho um códice'),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),

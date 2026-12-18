@@ -1,3 +1,5 @@
+import '../../diario/estado/estado_codice.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/funcionalidades/conta/estado/sessao.dart';
@@ -12,6 +14,7 @@ class PalcoNavi extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final idade = context.watch<EstadoCodice>().idade;
     final cor = context.watch<Sessao>().perfil.elemento.cor;
     return Container(
       height: 380,
@@ -35,7 +38,10 @@ class PalcoNavi extends StatelessWidget {
                 gradient: RadialGradient(
                   center: const Alignment(0, 0.15),
                   radius: 0.75,
-                  colors: [cor.withValues(alpha: 0.24), cor.withValues(alpha: 0)],
+                  colors: [
+                    cor.withValues(alpha: 0.24),
+                    cor.withValues(alpha: 0),
+                  ],
                 ),
               ),
             ),
@@ -55,19 +61,28 @@ class PalcoNavi extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
-                      colors: [cor.withValues(alpha: 0.5), cor.withValues(alpha: 0)],
+                      colors: [
+                        cor.withValues(alpha: 0.5),
+                        cor.withValues(alpha: 0),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          const Positioned.fill(
+          Positioned.fill(
             top: 20,
             bottom: 14,
-            child: AvatarNavi(
-              enquadramento: Enquadramento.corpo,
-              alinhamento: Alignment.bottomCenter,
+            child: AnimatedScale(
+              duration: const Duration(milliseconds: 650),
+              curve: Curves.easeOutCubic,
+              scale: 0.72 + (idade - 8) * 0.028,
+              alignment: Alignment.bottomCenter,
+              child: const AvatarNavi(
+                enquadramento: Enquadramento.corpo,
+                alinhamento: Alignment.bottomCenter,
+              ),
             ),
           ),
         ],

@@ -161,8 +161,8 @@ class _DiarioTelaState extends State<DiarioTela> {
     await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
 
-    final antiga = etiquetas.contains('emprego')
-        ? _memorias.where((m) => m.etiquetas.contains('emprego')).firstOrNull : null;
+    final antiga = etiquetas.contains('pessoal') && etiquetas.contains('emprego')
+        ? _memorias.where((m) => m.pessoal && m.etiquetas.contains('emprego')).firstOrNull : null;
     final nova = Memoria(
       texto,
       etiquetas.isEmpty ? {'geral'} : etiquetas,
@@ -183,7 +183,7 @@ class _DiarioTelaState extends State<DiarioTela> {
     });
 
     _falar(
-      'guardei. agora eu sei ${_memorias.length} coisas sobre você.',
+      nova.pessoal ? 'guardei. tenho ${_estado.aprendizados} memórias pessoais distintas.' : 'anotei só no Diário.',
       Humor.feliz,
     );
     _avisar(

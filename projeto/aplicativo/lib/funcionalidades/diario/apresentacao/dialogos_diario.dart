@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
 import 'package:codice_app/core/temas/cores.dart';
-import 'package:codice_app/core/temas/estilos.dart';
 import 'package:codice_app/core/widgets/icones.dart';
 
 /// "Posso guardar isso?" — nada vira memória sem confirmação.
@@ -10,40 +9,53 @@ Future<bool?> confirmarGuardar(
   String texto,
   Set<String> etiquetas,
 ) {
+  bool pessoal = etiquetas.any((e) => e.toLowerCase() == 'pessoal');
   return showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Posso guardar isso?'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('«$texto»', maxLines: 4, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 12),
-          Text(
-            etiquetas.isEmpty
-                ? 'sem etiqueta — vai como "geral".'
-                : 'etiquetas: ${etiquetas.join(', ')}',
-            style: TextStyle(color: Cores.roxoClaro, fontSize: 12),
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, atualizar) => AlertDialog(
+        scrollable: true,
+        title: const Text('Posso guardar isso?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('«$texto»', maxLines: 4, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 12),
+            Text(
+              etiquetas.isEmpty
+                  ? 'sem etiqueta — vai como "geral".'
+                  : 'etiquetas: ${etiquetas.join(', ')}',
+              style: TextStyle(color: Cores.roxoClaro, fontSize: 12),
+            ),
+            const SizedBox(height: 6),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Ensinar à NAVI'),
+              subtitle: const Text(
+                'É algo sobre mim. Pode contar para a idade e entrar no contexto enviado ao Ollama. Sem marcar, fica só no Diário.',
+              ),
+              value: pessoal,
+              onChanged: (v) => atualizar(() => pessoal = v ?? false),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ainda não'),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'nada vira memória sem você confirmar.',
-            style: Estilos.legenda,
+          FilledButton(
+            onPressed: () {
+              etiquetas.removeWhere((e) => e.toLowerCase() == 'pessoal');
+              if (pessoal) etiquetas.add('pessoal');
+              Navigator.pop(ctx, true);
+            },
+            child: const Text('pode guardar'),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('ainda não'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('pode guardar'),
-        ),
-      ],
     ),
   );
 }
@@ -59,7 +71,9 @@ Future<bool?> perguntarContradicao(BuildContext context, Memoria antiga) {
         side: BorderSide(color: Cores.ambarBorda),
       ),
       icon: IconeCodice(Ic.coracao, color: Cores.ambar),
-      title: Text('«${antiga.etiquetas.contains('emprego') ? 'Você mudou de emprego?' : 'Isso mudou?'}»'),
+      title: Text(
+        '«${antiga.etiquetas.contains('emprego') ? 'Você mudou de emprego?' : 'Isso mudou?'}»',
+      ),
       content: Text(
         'antes você me contou: «${antiga.texto}»\n\n'
         'dois fatos que eu guardo se contradizem.',

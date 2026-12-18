@@ -41,7 +41,7 @@ class CartaoNovidade extends StatelessWidget {
     if (!estado.cidadeLiberada) {
       return _Cartao(icone:Ic.cidade,cor:Cores.ciano,rotulo:'AOS 14 ANOS',
         titulo:'Vamos conhecer a NAVICity?',
-        texto:'Memórias até a abertura da cidade: ${estado.faltamParaCidade}.');
+        texto:'Memórias pessoais até a abertura da cidade: ${estado.faltamParaCidade}.');
     }
     if (cidade.estado == EstadoCidade.erro && cidade.fatos.isEmpty) {
       return _Cartao(
@@ -287,7 +287,7 @@ class PainelCrescimento extends StatelessWidget {
           Text(
             adulta
                 ? '$nome chegou aos 18: a primeira etapa está completa.'
-                : '${estado.aprendizados} memórias distintas. Mais '
+                : '${estado.aprendizados} memórias pessoais distintas. Mais '
                       '$faltam ${faltam == 1 ? 'memória' : 'memórias'} e $nome '
                       'faz ${estado.idade + 1} anos.',
             style: Estilos.legenda,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../modelos/memoria.dart';
 import '../dominio/leitura_diario.dart';
 
@@ -64,7 +65,8 @@ class _EditarMemoriaState extends State<EditarMemoria> {
               controller: _etiquetas,
               decoration: const InputDecoration(
                 labelText: 'Etiquetas',
-                helperText: 'Separe as etiquetas por vírgula',
+                helperText: 'Separe por vírgulas. A etiqueta pessoal inclui no crescimento e no contexto da IA. Remova para deixar só no Diário.',
+                helperMaxLines: 4,
               ),
             ),
           ],

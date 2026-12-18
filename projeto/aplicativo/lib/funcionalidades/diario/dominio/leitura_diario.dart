@@ -8,6 +8,8 @@ class LeituraDiario {
       'agend',
       'entrevista',
     ],
+    'hobby':['gosto','adoro','hobby','pratico','prefiro'],
+    'valores':['acredito','valorizo','aprendi','respeito'],
     'prova': ['prova', 'exame', 'estud'],
     'sono': ['dormi', 'sono', 'olho', 'acordei', 'cansad'],
     'Bia': ['bia'],

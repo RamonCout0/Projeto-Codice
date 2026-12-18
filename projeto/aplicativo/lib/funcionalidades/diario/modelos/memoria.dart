@@ -3,6 +3,7 @@ import 'dart:convert';
 class Memoria {
   const Memoria(this.texto, this.etiquetas, this.quando, {this.id});
 
+  bool get pessoal => etiquetas.any((e) => e.trim().toLowerCase() == 'pessoal');
   final int? id;
   final String texto;
   final Set<String> etiquetas;
@@ -58,6 +59,7 @@ class Memoria {
 int contarAprendizados(Iterable<Memoria> registros) {
   final separador = RegExp(r'[^a-z0-9à-öø-ÿ]+');
   final distintos = registros
+      .where((m) => m.pessoal)
       .map((m) => m.texto.toLowerCase().replaceAll(separador, ' ').trim())
       .where((s) => s.isNotEmpty)
       .toSet();

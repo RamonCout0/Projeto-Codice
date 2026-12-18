@@ -35,24 +35,26 @@ void main() {
       expect(estado.cidadeLiberada, isFalse);
       expect(estado.faltamParaCidade, 30);
       expect(estado.fase, 'criança');
+      await estado.guardarMemoria(Memoria('Só uma anotação local',{'geral'},DateTime(2026)));
+      expect(estado.aprendizados,0);
       expect(estado.faltamParaCrescer, EstadoCodice.memoriasPorAno);
 
       for (var i = 0; i < EstadoCodice.memoriasPorAno; i++) {
         await estado.guardarMemoria(
-          Memoria('memória $i', {'geral'}, DateTime(2026, 11, 1)),
+          Memoria('memória $i', {'pessoal'}, DateTime(2026, 11, 1)),
         );
       }
       await estado.guardarMemoria(
-        Memoria(' MEMÓRIA   0! ', {'outra'}, DateTime(2026, 11, 3)),
+        Memoria(' MEMÓRIA   0! ', {'outra','pessoal'}, DateTime(2026, 11, 3)),
       );
-      expect(estado.memorias.length, 6);
+      expect(estado.memorias.length, 7);
       expect(estado.aprendizados, 5);
       expect(estado.idade, 9);
       expect(estado.progressoIdade, 0);
 
       for (var i = 0; i < EstadoCodice.memoriasPorAno * 20; i++) {
         await estado.guardarMemoria(
-          Memoria('mais $i', {'geral'}, DateTime(2026, 11, 2)),
+          Memoria('mais $i', {'pessoal'}, DateTime(2026, 11, 2)),
         );
       }
       expect(estado.idade, EstadoCodice.idadeMaxima); // trava aos 18

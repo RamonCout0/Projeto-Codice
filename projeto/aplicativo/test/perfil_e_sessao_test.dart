@@ -53,7 +53,7 @@ void main() {
 
   test('o prompt do Gemma leva elemento, traços, gostos e memórias', () {
     final prompt = ConversaGemma.instrucoes(_faisca, [
-      Memoria('Tenho prova sexta.', {'prova'}, DateTime(2026, 11, 1)),
+      Memoria('Tenho prova sexta.', {'prova','pessoal'}, DateTime(2026, 11, 1)),
     ]);
     expect(prompt, contains('Você é Faísca'));
     expect(prompt, contains(Elemento.eletrico.jeito));
@@ -61,6 +61,9 @@ void main() {
     expect(prompt, contains(Traco.dramatica.jeito));
     expect(prompt, contains('jogos de tabuleiro'));
     expect(prompt, contains('Tenho prova sexta.'));
+    final adulta=ConversaGemma.instrucoes(_faisca,[Memoria('Segredo local',{'geral'},DateTime(2026))],idade:18);
+    expect(adulta,isNot(contains('Segredo local')));
+    expect(adulta,contains('Fale como adulta'));
   });
 
   test('o prompt conta a vida do NAVI: idade, lugares e NAVIs que conheceu', () {

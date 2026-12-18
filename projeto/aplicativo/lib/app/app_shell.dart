@@ -59,7 +59,7 @@ class _AppShellState extends State<AppShell> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Memórias que faltam para explorar a NAVICity e conhecer outros NAVIs: ${context.watch<EstadoCodice>().faltamParaCidade}.',
+            'Memórias pessoais que faltam para explorar a NAVICity e conhecer outros NAVIs: ${context.watch<EstadoCodice>().faltamParaCidade}.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),

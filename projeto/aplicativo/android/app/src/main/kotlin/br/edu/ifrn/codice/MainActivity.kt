@@ -6,7 +6,11 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    override fun onDestroy() { mapa.cancelar(); super.onDestroy() }
+    override fun onDestroy() { assistente.cancelar(); mapa.cancelar(); super.onDestroy() }
+    private val assistente by lazy { Assistente(this) }
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        if (!assistente.receber(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
+    }
     private val mapa by lazy { MapaLocal(this) }
     private val presenca by lazy { PresencaBle(this) }
 
@@ -16,6 +20,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         val canais = engine.dartExecutor.binaryMessenger
+        MethodChannel(canais, "codice/assistente").setMethodCallHandler(assistente)
         MethodChannel(canais, "codice/mapa").setMethodCallHandler(mapa)
         MethodChannel(canais, "codice/lembrete").setMethodCallHandler { chamada, resultado ->
             when (chamada.method) {

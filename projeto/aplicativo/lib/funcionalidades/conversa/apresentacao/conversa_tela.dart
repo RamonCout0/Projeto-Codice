@@ -1,3 +1,4 @@
+import 'acoes_conversa.dart';
 import '../dados/assistente_local.dart';
 
 import 'dart:async';
@@ -137,6 +138,7 @@ class _ConversaTelaState extends State<ConversaTela> {
     final texto = _campo.text.trim();
     if (texto.isEmpty || _respondendo) return;
     _campo.clear();
+    _falando = false;
 
     final local = consultarDiario(texto, context.read<EstadoCodice>().memorias);
     if (local != null) {
@@ -213,7 +215,11 @@ class _ConversaTelaState extends State<ConversaTela> {
         ),
         // A NAVI em 3D, mexendo a boca enquanto a resposta chega.
         SizedBox(
-          height: 200,
+          height: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? 0
+              : MediaQuery.sizeOf(context).height < 620
+              ? 100
+              : 170,
           child: Stack(
             children: [
               // Brilho na cor do elemento, atrás dela.
@@ -288,6 +294,12 @@ class _ConversaTelaState extends State<ConversaTela> {
               style: Estilos.legenda,
             ),
           ),
+        if (!_respondendo)
+          AcoesConversa(_campo, _mensagens.lastWhere((m) => m.daNavi).texto, (
+            v,
+          ) {
+            if (mounted) setState(() => _falando = v);
+          }),
         CampoMensagem(
           controle: _campo,
           habilitado: !_respondendo,

@@ -141,3 +141,27 @@ test('CORS só libera o app web local', async () => {
   const estranho = await chamar('OPTIONS', '/auth/login', { origem: 'https://site-qualquer.com' });
   assert.equal(estranho.cabecalhos['Access-Control-Allow-Origin'], undefined);
 });
+
+test('continuidade exige sessão e isola contas', async () => {
+  const a = (await registro('conta-a','segredo-teste')).dados.access_token;
+  const b = (await registro('conta-b','segredo-teste')).dados.access_token;
+  const rota = '/continuidade';
+  const pacote = Buffer.alloc(64, 17).toString('base64');
+  const corpo = JSON.stringify({ usuario:'conta-b', versao:0, pacote });
+  for (const metodo of ['GET','PUT']) assert.equal((await chamar(metodo,rota,{corpo})).status,401);
+  assert.equal((await chamar('PUT',rota,{token:a,corpo})).dados.versao,1);
+  assert.equal((await chamar('GET',rota,{token:b})).dados.versao,0);
+  const outro = (await login('segredo-teste','conta-a')).dados.access_token;
+  assert.equal((await chamar('GET',rota,{token:outro})).dados.pacote,pacote);
+  assert.equal((await chamar('PUT',rota,{token:a,corpo})).status,409);
+});
+
+test('rejeita pacotes inválidos e limita o tamanho sem alterar a cópia anterior', async () => {
+  const token=(await registro('limites-copia','segredo-teste')).dados.access_token;
+  const put=corpo=>chamar('PUT','/continuidade',{token,corpo});
+  const pacote=Buffer.alloc(40,3).toString('base64');
+  assert.equal((await put(JSON.stringify({versao:0,pacote}))).status,200);
+  assert.equal((await put('{"versao":1,"pacote":"texto"}')).status,400);
+  assert.equal((await put('x'.repeat(4194305))).status,413);
+  assert.equal((await chamar('GET','/continuidade',{token})).dados.pacote,pacote);
+});

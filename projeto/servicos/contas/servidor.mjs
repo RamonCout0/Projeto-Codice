@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { createServer as createHttpsServer } from 'node:https';
 import { createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -182,12 +182,12 @@ class CorpoInvalido extends Error {
     this.status = status;
   }
 }
-async function lerCorpo(req) {
+async function lerCorpo(req, limite = 8192) {
   let tamanho = 0;
   const blocos = [];
   for await (const bloco of req) {
     tamanho += bloco.length;
-    if (tamanho > 8192) throw new CorpoInvalido(413, 'Requisição muito grande');
+    if (tamanho > limite) throw new CorpoInvalido(413, 'Requisição muito grande');
     blocos.push(bloco);
   }
   try {
@@ -238,6 +238,35 @@ export async function atender(req, res) {
       else json(res, cors, 500, { erro: 'Erro interno' });
     }
     return;
+  }
+  if (req.url === '/continuidade' && ['GET','PUT'].includes(req.method)) {
+    const usuario = usuarioDoToken(req.headers?.authorization);
+    if (!usuario) return json(res, cors, 401, { erro: 'Entre novamente.' });
+    // Um arquivo por identidade autenticada. O cliente nunca fornece um caminho.
+    const arquivo = join(pastaDados, 'copia-' + Buffer.from(usuario).toString('hex') + '.json');
+    try {
+      const novo = req.method === 'PUT' ? await lerCorpo(req, 4 * 1024 * 1024) : null;
+      const atual = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')) : { versao: 0 };
+      if (req.method === 'GET') return json(res, cors, 200, atual);
+      if (!Number.isSafeInteger(novo?.versao) || typeof novo?.pacote !== 'string' ||
+          novo.pacote.length < 40 || !/^[a-zA-Z0-9+/]+={0,2}$/.test(novo.pacote) ||
+          Buffer.from(novo.pacote, 'base64').toString('base64') !== novo.pacote) {
+        return json(res, cors, 400, { erro: 'Cópia inválida.' });
+      }
+      if (novo.versao !== atual.versao) {
+        return json(res, cors, 409, { erro: 'A cópia mudou em outro aparelho. Confira a versão antes de tentar novamente.' });
+      }
+      const meta = { versao: atual.versao + 1, data: new Date().toISOString() };
+      const temp = arquivo + '.tmp-' + randomBytes(12).toString('hex');
+      try {
+        writeFileSync(temp, JSON.stringify({...meta, pacote: novo.pacote}), { mode: 0o600, flag: 'wx' });
+        renameSync(temp, arquivo);
+      } finally { rmSync(temp, {force: true}); }
+      return json(res, cors, 200, meta);
+    } catch (e) {
+      if (e instanceof CorpoInvalido) return json(res, cors, e.status, { erro: e.message });
+      return json(res, cors, 500, { erro: 'Falha ao acessar a cópia.' });
+    }
   }
   if (req.url === '/perfil' && (req.method === 'GET' || req.method === 'PUT')) {
     const usuario = usuarioDoToken(req.headers?.authorization);

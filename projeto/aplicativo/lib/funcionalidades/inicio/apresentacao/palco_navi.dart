@@ -1,3 +1,5 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../diario/estado/estado_codice.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -9,8 +11,42 @@ import 'package:codice_app/funcionalidades/navi/apresentacao/avatar_navi.dart';
 
 /// O palco da NAVI: fundo escuro com uma aura na cor do elemento atrás dela,
 /// ela de pé, e um brilho no chão que liga os pés ao palco.
-class PalcoNavi extends StatelessWidget {
+class PalcoNavi extends StatefulWidget {
   const PalcoNavi({super.key});
+
+  @override
+  State<PalcoNavi> createState() => _PalcoState();
+}
+
+class _PalcoState extends State<PalcoNavi> {
+  int forma = 18;
+  static const chave = 'navi.formaAdulta';
+  @override
+  void initState() {
+    super.initState();
+    _carregar();
+  }
+
+  Future<void> _carregar() async {
+    try {
+      final n = (await SharedPreferences.getInstance()).getInt(chave);
+      if (mounted && const [8, 14, 18].contains(n)) setState(() => forma = n!);
+    } catch (_) {
+      /* A forma padrão continua disponível. */
+    }
+  }
+
+  Future<void> _mudar(int n) async {
+    setState(() => forma = n);
+    try {
+      if (await (await SharedPreferences.getInstance()).setInt(chave, n))
+        return;
+    } catch (_) {}
+    if (mounted)
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A escala mudou só nesta sessão.')),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +113,7 @@ class PalcoNavi extends StatelessWidget {
             child: AnimatedScale(
               duration: const Duration(milliseconds: 650),
               curve: Curves.easeOutCubic,
-              scale: 0.72 + (idade - 8) * 0.028,
+              scale: 0.72 + ((idade == 18 ? forma : idade) - 8) * 0.028,
               alignment: Alignment.bottomCenter,
               child: const AvatarNavi(
                 enquadramento: Enquadramento.corpo,
@@ -85,6 +121,25 @@ class PalcoNavi extends StatelessWidget {
               ),
             ),
           ),
+          if (idade == 18)
+            Positioned(
+              right: 8,
+              top: 8,
+              child: PopupMenuButton<int>(
+                tooltip: 'Escala da NAVI na Home',
+                initialValue: forma,
+                onSelected: _mudar,
+                icon: const Icon(Icons.zoom_out_map),
+                itemBuilder: (_) => const [
+                  PopupMenuItem(value: 8, child: Text('Escala da infância')),
+                  PopupMenuItem(
+                    value: 14,
+                    child: Text('Escala da adolescência'),
+                  ),
+                  PopupMenuItem(value: 18, child: Text('Escala adulta')),
+                ],
+              ),
+            ),
         ],
       ),
     );

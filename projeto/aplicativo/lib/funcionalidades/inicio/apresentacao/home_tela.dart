@@ -1,3 +1,5 @@
+import '../../conversa/dados/aprendizado.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/navegacao_abas.dart';
@@ -32,6 +34,33 @@ class HomeTela extends StatelessWidget {
         const PalcoNavi(),
         const SizedBox(height: 18),
         const CartaoNovidade(),
+        const SizedBox(height: 14),
+        Material(
+          color: Cores.roxoFundo,
+          borderRadius: BorderRadius.circular(18),
+          child: ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+            leading: Icon(Icons.auto_awesome_outlined, color: Cores.roxo),
+            title: Text(
+              'Pergunta do dia',
+              style: TextStyle(
+                color: Cores.roxoClaro,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            subtitle: Text(
+              curiosidade(
+                context.watch<EstadoCodice>().memorias,
+                DateTime.now(),
+              ),
+              style: TextStyle(color: Cores.textoSuave),
+            ),
+            trailing: Icon(Icons.edit_outlined, color: Cores.roxo),
+            onTap: () => context.read<NavegacaoAbas>().irPara(2),
+          ),
+        ),
         const SizedBox(height: 14),
         Row(
           children: [
@@ -113,11 +142,7 @@ class _Identidade extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconeCodice(
-                  Ic.editar,
-                  size: 16,
-                  color: Cores.textoFraco,
-                ),
+                IconeCodice(Ic.editar, size: 16, color: Cores.textoFraco),
               ],
             ),
           ),

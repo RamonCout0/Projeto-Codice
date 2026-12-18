@@ -11,10 +11,13 @@ class EditarMemoria extends StatefulWidget {
 }
 
 class _EditarMemoriaState extends State<EditarMemoria> {
+  late bool pessoal = widget.memoria.pessoal;
   final _form = GlobalKey<FormState>();
   late final _texto = TextEditingController(text: widget.memoria.texto);
   late final _etiquetas = TextEditingController(
-    text: widget.memoria.etiquetas.join(', '),
+    text: widget.memoria.etiquetas
+        .where((e) => e.toLowerCase() != 'pessoal')
+        .join(', '),
   );
 
   @override
@@ -31,6 +34,8 @@ class _EditarMemoriaState extends State<EditarMemoria> {
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toSet();
+    tags.removeWhere((e) => e.toLowerCase() == 'pessoal');
+    if (pessoal) tags.add('pessoal');
     Navigator.pop(
       context,
       Memoria(
@@ -65,9 +70,17 @@ class _EditarMemoriaState extends State<EditarMemoria> {
               controller: _etiquetas,
               decoration: const InputDecoration(
                 labelText: 'Etiquetas',
-                helperText: 'Separe por vírgulas. A etiqueta pessoal inclui no crescimento e no contexto da IA. Remova para deixar só no Diário.',
-                helperMaxLines: 4,
+                helperText: 'Separe por vírgulas.',
               ),
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Ensinar à NAVI'),
+              subtitle: const Text(
+                'Inclui no crescimento e permite selecionar esta memória para a IA. Desmarcar pode reduzir a idade.',
+              ),
+              value: pessoal,
+              onChanged: (v) => setState(() => pessoal = v ?? false),
             ),
           ],
         ),

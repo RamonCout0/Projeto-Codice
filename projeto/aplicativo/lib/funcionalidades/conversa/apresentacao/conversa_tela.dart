@@ -1,3 +1,5 @@
+import '../dados/aprendizado.dart';
+import '../../diario/modelos/memoria.dart';
 import 'acoes_conversa.dart';
 import '../dados/assistente_local.dart';
 
@@ -35,6 +37,7 @@ class _ConversaTelaState extends State<ConversaTela> {
   ];
   final _campo = TextEditingController();
   final _rolagem = ScrollController();
+  String? _destino;
   bool _respondendo = false;
   bool _falando = false;
   Humor _humor = Humor.esperando;
@@ -60,11 +63,11 @@ class _ConversaTelaState extends State<ConversaTela> {
 
   /// Personalidade (elemento, traços, gostos), a vida do NAVI no app e o
   /// que o diário ensinou.
-  String _instrucoes() {
+  String _instrucoes(List<Memoria> permitidas) {
     final estado = context.read<EstadoCodice>();
     return ConversaGemma.instrucoes(
       context.read<Sessao>().perfil,
-      estado.memorias,
+      permitidas,
       idade: estado.idade,
       lugares: context.read<CidadeNavi>().lugares,
       encontros: context.read<CidadeNavi>().encontros,
@@ -137,11 +140,11 @@ class _ConversaTelaState extends State<ConversaTela> {
   Future<void> _enviar() async {
     final texto = _campo.text.trim();
     if (texto.isEmpty || _respondendo) return;
-    _campo.clear();
     _falando = false;
 
     final local = consultarDiario(texto, context.read<EstadoCodice>().memorias);
     if (local != null) {
+      _campo.clear();
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -157,8 +160,81 @@ class _ConversaTelaState extends State<ConversaTela> {
       );
       return;
     }
+    final estado = context.read<EstadoCodice>();
+    final versao = estado.revisao;
+    final opcoes = selecionarLembrancas(texto, estado.memorias);
+    final enviar = opcoes.toSet();
+    final destino = context.read<Ajustes>().enderecoOllama;
+    if (_destino != null && destino != _destino) {
+      setState(() {
+        _mensagens.removeRange(1, _mensagens.length);
+        _destino = null;
+      });
+      avisar(
+        context,
+        'O servidor mudou. Limpamos a conversa anterior. Revise a mensagem antes de enviar.',
+      );
+      return;
+    }
+    if (opcoes.isNotEmpty || _mensagens.length == 1) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, atualizar) => AlertDialog(
+            scrollable: true,
+            title: const Text('Contexto da conversa'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Ollama · $destino'),
+                const SizedBox(height: 12),
+                const Text(
+                  'A mensagem, o histórico desta conversa, o perfil e a cidade vão para esse endereço. Só continue se confiar nele.',
+                ),
+                if (opcoes.isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: Text('Quais lembranças incluir nesta resposta?'),
+                  ),
+                for (final m in opcoes)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(m.texto),
+                    value: enviar.contains(m),
+                    onChanged: (v) => atualizar(() {
+                      if (v == true) {
+                        enviar.add(m);
+                      } else {
+                        enviar.remove(m);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Enviar'),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (!mounted ||
+          ok != true ||
+          estado.revisao != versao ||
+          context.read<Ajustes>().enderecoOllama != destino)
+        return;
+    }
+    _campo.clear();
+    _destino = destino;
     final gemma = _gemma();
-    final instrucoes = _instrucoes();
+    final instrucoes = _instrucoes(enviar.toList());
     final historico = [..._mensagens, Mensagem.daPessoa(texto)];
     final resposta = Mensagem.daNavi('');
 
@@ -192,6 +268,8 @@ class _ConversaTelaState extends State<ConversaTela> {
       _relogio?.cancel();
       _fila = '';
       _mensagens.remove(resposta);
+      _mensagens.removeLast();
+      _campo.text = texto;
       _humor = Humor.confusa;
       if (mounted) avisar(context, '$erro', icone: Ic.wifiOff);
     }
@@ -259,6 +337,41 @@ class _ConversaTelaState extends State<ConversaTela> {
                   ),
                 ),
               ),
+              if (!_respondendo && _mensagens.length > 1)
+                Positioned(
+                  left: 8,
+                  top: 4,
+                  child: IconButton(
+                    tooltip: 'Limpar conversa deste aparelho',
+                    icon: const Icon(Icons.delete_sweep_outlined),
+                    onPressed: () async {
+                      final limpar = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Limpar a conversa?'),
+                          content: const Text(
+                            'O Diário permanece intacto. Isso não apaga dados já enviados ao servidor.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const Text('Cancelar'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: const Text('Limpar'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (mounted && limpar == true && !_respondendo)
+                        setState(() {
+                          _mensagens.removeRange(1, _mensagens.length);
+                          _humor = Humor.esperando;
+                        });
+                    },
+                  ),
+                ),
               Positioned(
                 right: 12,
                 top: 4,

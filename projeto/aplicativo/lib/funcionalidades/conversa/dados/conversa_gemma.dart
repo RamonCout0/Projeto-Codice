@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
 import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
@@ -38,10 +39,12 @@ class ConversaGemma {
         ? 'adolescente'
         : 'adulta';
 
-    memorias=memorias.where((m)=>m.pessoal).toList();
-    final estilo=idade<14?'Seja curiosa e use frases simples. Pergunte sobre um interesse que a pessoa compartilhou.':
-    idade<18?'Fale como adolescente. Explore gostos próprios e discorde com respeito, sem inventar experiências.':
-    'Fale como adulta. Tenha iniciativa, proponha alternativas e justifique suas opiniões com calma.';
+    memorias = memorias.where((m) => m.pessoal).toList();
+    final estilo = idade < 14
+        ? 'Seja curiosa e use frases simples. Pergunte sobre um interesse que a pessoa compartilhou.'
+        : idade < 18
+        ? 'Fale como adolescente. Explore gostos próprios e discorde com respeito, sem inventar experiências.'
+        : 'Fale como adulta. Tenha iniciativa, proponha alternativas e justifique suas opiniões com calma.';
     final vida = [
       'Você tem $idade anos e está na fase $fase: sua idade cresce com o que '
           'a pessoa te ensina.',
@@ -55,8 +58,8 @@ class ConversaGemma {
     ].join('\n');
 
     final sabe = memorias.isEmpty
-        ? 'A pessoa ainda não te contou nada no diário.'
-        : 'O que a pessoa já te contou no diário (mais recente primeiro):\n'
+        ? 'Não há lembranças pessoais selecionadas para esta resposta.'
+        : 'Lembranças pessoais selecionadas, por relevância:\n'
               '${memorias.map((m) => '- ${m.texto}').join('\n')}';
 
     return 'Você é ${perfil.nome}, uma NAVI: uma criatura digital. $estilo '
@@ -84,9 +87,7 @@ class ConversaGemma {
 
   /// A personalidade em texto corrido (também aparece como prévia no app).
   static String descreverPersonalidade(PerfilNavi perfil) {
-    final tracos = [
-      for (final t in perfil.tracos) '${t.titulo} (${t.jeito})',
-    ];
+    final tracos = [for (final t in perfil.tracos) '${t.titulo} (${t.jeito})'];
     final gostos = perfil.gostos.trim();
     return 'Seu elemento é ${perfil.elemento.titulo.toLowerCase()}: você é '
         '${perfil.elemento.jeito}.\n'
@@ -97,8 +98,7 @@ class ConversaGemma {
   static String _juntar(List<String> itens) => switch (itens.length) {
     0 => '',
     1 => itens.single,
-    _ =>
-      '${itens.sublist(0, itens.length - 1).join(', ')} e ${itens.last}',
+    _ => '${itens.sublist(0, itens.length - 1).join(', ')} e ${itens.last}',
   };
 
   // O modelo fica carregado durante a apresentação inteira.
@@ -142,7 +142,10 @@ class ConversaGemma {
         'model': modelo,
         'stream': true,
         'keep_alive': _manterCarregado,
-        'options': {'temperature': 0.7, 'num_ctx': 4096}, // cabe o perfil + histórico
+        'options': {
+          'temperature': 0.7,
+          'num_ctx': 4096,
+        }, // cabe o perfil + histórico
         'messages': _mensagens(instrucoes, historico),
       });
 

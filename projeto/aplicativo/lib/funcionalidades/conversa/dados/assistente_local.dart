@@ -1,10 +1,19 @@
+import 'aprendizado.dart';
 import '../../diario/modelos/memoria.dart';
 
 /// Consulta explícita ao diário. O resultado não entra no histórico da IA.
 String? consultarDiario(String entrada, List<Memoria> memorias) {
   final comando = entrada.trim().toLowerCase();
+  if (comando == '/pergunta') return curiosidade(memorias, DateTime.now());
+  if (comando == '/aprendi') {
+    final pessoais = memorias.where((m) => m.pessoal);
+    return [
+      '${contarAprendizados(pessoais)} aprendizados pessoais distintos. Veja ou altere a etiqueta pessoal no Diário.',
+      for (final m in pessoais.take(5)) '• ${m.texto}',
+    ].join('\n');
+  }
   if (comando == '/ajuda')
-    return 'Use /agenda para listar compromissos ou /lembrar seguido de um assunto.';
+    return 'Use /pergunta para uma curiosidade, /aprendi para revisar o que ensinou, /agenda para listar compromissos ou /lembrar seguido de um assunto.';
   final agenda = comando == '/agenda';
   if (!agenda && comando != '/lembrar' && !comando.startsWith('/lembrar '))
     return null;

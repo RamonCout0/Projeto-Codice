@@ -21,8 +21,19 @@ class LembreteDiario : BroadcastReceiver() {
                 val destino = PendingIntent.getActivity(context, 0, abrir, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 val construtor = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, CANAL)
                     else @Suppress("DEPRECATION") Notification.Builder(context)
+                // Nenhuma lembrança pessoal aparece na tela bloqueada.
+                val perguntas = listOf(
+                    "O que você gostaria de lembrar sobre hoje?",
+                    "Qual foi a pequena vitória do seu dia?",
+                    "Alguém te ensinou algo novo hoje?",
+                    "O que você quer experimentar amanhã?",
+                    "Qual foi a melhor conversa do seu dia?",
+                    "Teve algo que fez você sorrir?",
+                    "O que você aprendeu sobre si hoje?"
+                )
+                val pergunta = perguntas[Calendar.getInstance().get(Calendar.DAY_OF_YEAR) % perguntas.size]
                 manager.notify(193, construtor.setSmallIcon(android.R.drawable.ic_menu_edit)
-                    .setContentTitle("Diário do Códice").setContentText("Quer guardar uma lembrança de hoje?")
+                    .setContentTitle("Diário do Códice").setContentText(pergunta)
                     .setContentIntent(destino).setAutoCancel(true).build())
             }
         }

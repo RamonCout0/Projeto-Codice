@@ -10,6 +10,7 @@ import (
 // um fato estruturado; quem transforma isso em frase bonita é o modelo de
 // linguagem no celular. O Descrever daqui é só para o terminal e os testes.
 type Fato struct {
+	Presencial  bool
 	Seq         uint64
 	Quando      Instante
 	Tipo        TipoFato

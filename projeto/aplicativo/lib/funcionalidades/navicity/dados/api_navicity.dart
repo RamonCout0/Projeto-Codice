@@ -278,6 +278,14 @@ class ApiNavicity {
     throw const FalhaApi('O servidor da NAVICity respondeu algo inesperado.');
   }
 
+  Future<bool> confirmarEncontro(String meu,String outro) async {
+    final codigos=[meu,outro]..sort();
+    final hash=await Sha256().hash(utf8.encode(codigos.join('|')));
+    final par=hash.bytes.map((b)=>b.toRadixString(16).padLeft(2,'0')).join();
+    final dados=await _autenticado('POST','/encontros/$par/${codigos.indexOf(meu)}');
+    return dados is Map && dados['confirmado']==true;
+  }
+
   Future<Object?> _autenticado(String metodo, String destino) async {
     final id = await _lerId();
     if (id == null) {

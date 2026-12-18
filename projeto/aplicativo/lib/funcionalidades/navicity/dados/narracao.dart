@@ -33,9 +33,12 @@ String narrar(FatoDaCidade f, String meuNome) {
           ? '$meuNome puxou conversa e conheceu $outro em ${f.area}.'
           : '$outro puxou conversa com $meuNome em ${f.area}. Eles se conheceram.',
     'conversou' =>
-      '$meuNome e $outro conversaram em ${f.area}'
-          '${f.afinidade == null ? '' : ' · afinidade ${f.afinidade}%'}'
-          '${f.delta == null || f.delta == 0 ? '' : ' (${f.delta! > 0 ? '+' : ''}${f.delta})'}.',
+      '$meuNome e $outro conversaram em ${f.area}.'
+          '${(f.delta ?? 0) > 0
+              ? " Senti que ficamos mais próximos."
+              : (f.delta ?? 0) < 0
+              ? " A conversa foi difícil."
+              : ""}',
     'recusou' =>
       origem
           ? '$outro não quis conversar com $meuNome.'

@@ -354,3 +354,37 @@ func TestCORSLiberaLocalETailscaleEBloqueiaOResto(t *testing.T) {
 		}
 	}
 }
+
+func TestEncontroBLE(t *testing.T) {
+	a := novoAmbiente(t)
+	x, y := novoCliente(t), novoCliente(t)
+	for _, c := range []*cliente{x, y} {
+		_, d := a.registrar(c)
+		c.id = itoa(int64(d["id"].(float64)))
+	}
+	base := "/encontros/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef/"
+	confirmar := func(c *cliente, lado string, esperado bool) {
+		status, d := a.enviar(a.pedido(c, "POST", base+lado, nil))
+		if status != 200 || d["confirmado"] != esperado {
+			t.Fatalf("%d %v", status, d)
+		}
+	}
+	confirmar(x, "0", false)
+	confirmar(x, "1", false)
+	confirmar(y, "1", false)
+	confirmar(x, "0", true)
+	confirmar(y, "1", true)
+	time.Sleep(1200 * time.Millisecond)
+	for _, c := range []*cliente{x, y} {
+		_, d := a.enviar(a.pedido(c, "GET", "/fatos?desde=0", nil))
+		n := 0
+		for _, f := range d["fatos"].([]any) {
+			if f.(map[string]any)["area"] == "Encontro presencial" {
+				n++
+			}
+		}
+		if n != 1 {
+			t.Fatalf("esperado um encontro, recebi %v", d)
+		}
+	}
+}

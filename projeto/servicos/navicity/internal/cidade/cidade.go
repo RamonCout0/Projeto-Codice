@@ -27,9 +27,10 @@ const maxFatosGuardados = 50_000
 var ErroChaveJaRegistrada = errors.New("esta chave já tem um NAVI na cidade")
 
 type Cidade struct {
-	sim    *sim.Sim
-	escala float64
-	cmds   chan func()
+	presencas map[sim.NaviID]presenca
+	sim       *sim.Sim
+	escala    float64
+	cmds      chan func()
 
 	// Os três campos abaixo só são tocados pela goroutine de Rodar.
 	fatos    []sim.Fato
@@ -284,6 +285,9 @@ func vista(f sim.Fato, eu sim.NaviID, m *sim.Mapa, quem func(sim.NaviID) (string
 		Importancia: nomeImportancia(f.Importancia),
 		Area:        m.Area(f.Area).Nome,
 	}
+	if f.Presencial {
+		v.Area = "Encontro presencial"
+	}
 	origem := sou(f.Navi)
 	if origem {
 		v.Lado = "origem"
@@ -341,4 +345,38 @@ func nomeImportancia(i sim.Importancia) string {
 	default:
 		return "trivial"
 	}
+}
+
+// Uma proposta por participante. O intervalo após o encontro também cobre
+// a janela de validade das duas assinaturas, mesmo com relógios adiantados.
+type presenca struct {
+	par, lado  string
+	quando     time.Time
+	confirmado bool
+}
+
+func (c *Cidade) Confirmar(ctx context.Context, id sim.NaviID, par, lado string, agora time.Time) (bool, error) {
+	confirmado := false
+	err := c.faz(ctx, func() {
+		if c.presencas == nil {
+			c.presencas = make(map[sim.NaviID]presenca)
+		}
+		if p, ok := c.presencas[id]; ok && p.confirmado && agora.Sub(p.quando) <= 2*time.Minute {
+			confirmado = p.par == par && p.lado == lado
+			return
+		}
+		for outro, p := range c.presencas {
+			if outro == id || p.confirmado || p.par != par || p.lado == lado || agora.Sub(p.quando) > time.Minute {
+				continue
+			}
+			c.sim.EncontrarPorBLE(outro, id)
+			p.confirmado = true
+			p.quando = agora
+			c.presencas[outro] = p
+			confirmado = true
+			break
+		}
+		c.presencas[id] = presenca{par, lado, agora, confirmado}
+	})
+	return confirmado, err
 }

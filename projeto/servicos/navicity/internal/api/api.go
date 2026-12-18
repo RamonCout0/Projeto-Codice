@@ -81,6 +81,7 @@ func (s *Servidor) Handler() http.Handler {
 	mux.HandleFunc("POST /navis", s.registrar)
 	mux.HandleFunc("GET /cidade", s.autenticado(s.situacao))
 	mux.HandleFunc("GET /fatos", s.autenticado(s.fatos))
+	mux.HandleFunc("POST /encontros/{par}/{lado}", s.autenticado(s.encontro))
 	mux.HandleFunc("GET /gm/iris", s.admin(s.lerIris))
 	mux.HandleFunc("PUT /gm/iris", s.admin(s.salvarIris))
 	return s.comCORS(mux)
@@ -389,4 +390,24 @@ func (s *Servidor) comCORS(h http.Handler) http.Handler {
 		}
 		h.ServeHTTP(w, r)
 	})
+}
+
+func (s *Servidor) encontro(w http.ResponseWriter, r *http.Request, id sim.NaviID) {
+	par, lado := r.PathValue("par"), r.PathValue("lado")
+	if len(par) != 64 || (lado != "0" && lado != "1") {
+		erroJSON(w, 400, "par inválido")
+		return
+	}
+	for _, c := range par {
+		if !(c >= 'a' && c <= 'f' || c >= '0' && c <= '9') {
+			erroJSON(w, 400, "par inválido")
+			return
+		}
+	}
+	ok, err := s.Cidade.Confirmar(r.Context(), id, par, lado, s.agora())
+	if err != nil {
+		erroJSON(w, 503, "cidade indisponível")
+		return
+	}
+	escrever(w, 200, map[string]bool{"confirmado": ok})
 }

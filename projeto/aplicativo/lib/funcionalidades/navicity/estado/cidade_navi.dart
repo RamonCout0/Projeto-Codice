@@ -171,6 +171,12 @@ class CidadeNavi extends ChangeNotifier {
 
   /// Pede o que mudou. Se a cidade reiniciou (o servidor ainda não guarda
   /// nada em disco), o NAVI entra de novo sozinho.
+  Future<bool> confirmarEncontro(String meu,String outro) async {
+    final api=_api;
+    if(api==null)throw const FalhaApi('Entre na cidade antes de confirmar.');
+    return api.confirmarEncontro(meu,outro);
+  }
+
   Future<void> atualizar() async {
     final api = _api;
     if (_ocupado || api == null) return;

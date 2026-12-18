@@ -336,3 +336,33 @@ func (s *Sim) talvezMudouTom(quem, outro *Navi, r *Relacao) {
 	s.registrar(Fato{Tipo: FatoMudouTom, Importancia: Marcante, Area: quem.Area,
 		Navi: quem.ID, Outro: outro.ID, Afinidade: int(math.Round(r.Afinidade)), Tom: tom})
 }
+
+// EncontrarPorBLE preserva as rotinas virtuais, inclusive conversas em curso.
+func (s *Sim) EncontrarPorBLE(x, y NaviID) {
+	a, b := s.porID[x], s.porID[y]
+	if a == nil || b == nil || x == y {
+		return
+	}
+	f := Fato{Presencial: true, Tipo: FatoConheceu, Importancia: Marcante, Area: a.Area, Navi: x, Outro: y}
+	if a.relacoes[y] == nil {
+		v := dominio.PrimeiraImpressao(a.Perfil.Roleta.Dominante(), b.Perfil.Roleta.Dominante(), a.Perfil.Tracos, b.Perfil.Tracos)
+		f.Tom = dominio.ClassificarTom(v)
+		f.Afinidade, f.AfinidadeVolta = v, v
+		a.relacoes[y] = &Relacao{Afinidade: float64(v), Ultimo: s.agora, Tom: f.Tom}
+		b.relacoes[x] = &Relacao{Afinidade: float64(v), Ultimo: s.agora, Tom: f.Tom}
+	} else {
+		f.Tipo = FatoConversou
+		aproximar := func(r *Relacao) (int, int) {
+			antes := r.AfinidadeEm(s.agora)
+			r.Afinidade = min(100, antes+2)
+			r.Ultimo = s.agora
+			atual := int(math.Round(r.Afinidade))
+			return atual, atual - int(math.Round(antes))
+		}
+		f.Afinidade, f.Delta = aproximar(a.relacoes[y])
+		f.AfinidadeVolta, f.DeltaVolta = aproximar(b.relacoes[x])
+	}
+	s.registrar(f)
+	s.talvezMudouTom(a, b, a.relacoes[y])
+	s.talvezMudouTom(b, a, b.relacoes[x])
+}

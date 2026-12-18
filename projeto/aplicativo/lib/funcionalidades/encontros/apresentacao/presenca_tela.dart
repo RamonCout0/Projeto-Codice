@@ -1,3 +1,6 @@
+import 'package:provider/provider.dart';
+
+import '../../navicity/estado/cidade_navi.dart';
 import '../dados/navides.dart';
 
 import 'dart:async';
@@ -40,6 +43,29 @@ class _PresencaTelaState extends State<PresencaTela> {
       }
     } finally {
       if (mounted) setState(() => _tocando = false);
+    }
+  }
+
+  bool _enviando = false;
+  Future<void> _confirmar(String outro) async {
+    final meu = _meuCodigo;
+    if (meu == null || _enviando) return;
+    setState(() => _enviando = true);
+    try {
+      final ok = await context.read<CidadeNavi>().confirmarEncontro(meu, outro);
+      if (mounted && _meuCodigo == meu)
+        setState(
+          () => _aviso = ok
+              ? 'Encontro confirmado! Confira o relato em Encontros.'
+              : 'Peça ao outro participante para confirmar também. Se já confirmou outro encontro, espere dois minutos para uma nova busca.',
+        );
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => _aviso = 'Não consegui registrar o encontro. Confira a conexão com a NAVICity.',
+        );
+    } finally {
+      if (mounted) setState(() => _enviando = false);
     }
   }
 
@@ -115,7 +141,7 @@ class _PresencaTelaState extends State<PresencaTela> {
         ),
         const SizedBox(height: 8),
         const Text(
-          'Abra esta tela em dois celulares Android. Durante um minuto, cada aparelho anuncia um código temporário por Bluetooth.',
+          'Abra esta tela em dois celulares Android. Durante um minuto, cada aparelho anuncia um código temporário por Bluetooth. Compare os códigos. Para vincular as NAVIs na cidade, ambos devem tocar em Confirmar no código do outro. A cidade recebe o resumo criptográfico do par.',
         ),
         const SizedBox(height: 18),
         if (_meuCodigo != null)
@@ -145,6 +171,12 @@ class _PresencaTelaState extends State<PresencaTela> {
         for (final codigo in _encontrados)
           ListTile(
             leading: const Icon(Icons.bluetooth_connected),
+            trailing: TextButton(
+              onPressed: _meuCodigo == null || _enviando
+                  ? null
+                  : () => _confirmar(codigo),
+              child: const Text('Confirmar'),
+            ),
             title: Text('NAVI $codigo'),
             subtitle: Text(
               _meuCodigo == null

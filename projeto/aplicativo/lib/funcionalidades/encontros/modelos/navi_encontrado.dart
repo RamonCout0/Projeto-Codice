@@ -43,6 +43,14 @@ class NaviEncontrado {
     this.apelido,
   });
 
+  String get vinculo {
+    if (encontros == 0) return 'Desconhecidos';
+    if (afinidade < 45 || encontros < 2) return 'Conhecidos';
+    if (afinidade < 65 || encontros < 4) return 'Próximos';
+    if (afinidade < 85 || encontros < 8) return 'Amigos';
+    return 'Melhores amigos';
+  }
+
   String get impressao => switch (tom) {
     "amistoso" => "Gostei da companhia!",
     "hostil" => "Prefiro manter distância.",

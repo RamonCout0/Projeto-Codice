@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:codice_app/funcionalidades/navicity/modelos/lugar.dart';
 import 'package:codice_app/funcionalidades/encontros/modelos/navi_encontrado.dart';
 import 'package:codice_app/funcionalidades/navi/modelos/perfil_navi.dart';
-import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart' show FalhaApi;
+import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart'
+    show FalhaApi;
 import 'package:codice_app/funcionalidades/navicity/dados/api_navicity.dart';
 import 'package:codice_app/funcionalidades/navicity/dados/narracao.dart';
 
@@ -20,7 +22,8 @@ class CidadeNavi extends ChangeNotifier {
     ApiNavicity Function(String conta)? fabrica,
     DateTime Function()? agora,
     this.intervalo = const Duration(seconds: 20),
-  }) : _fabrica = fabrica ?? ((conta) => ApiNavicity(enderecoNavicity, conta: conta)),
+  }) : _fabrica =
+           fabrica ?? ((conta) => ApiNavicity(enderecoNavicity, conta: conta)),
        _agora = agora ?? DateTime.now;
 
   static const _chaveApelidos = 'cidade.apelidos';
@@ -90,7 +93,12 @@ class CidadeNavi extends ChangeNotifier {
     for (final f in _fatos) {
       final nome = f.outro;
       if (nome == null || nome.isEmpty) continue;
-      if (!const {'conheceu', 'conversou', 'recusou', 'mudou_tom'}.contains(f.tipo)) {
+      if (!const {
+        'conheceu',
+        'conversou',
+        'recusou',
+        'mudou_tom',
+      }.contains(f.tipo)) {
         continue;
       }
       final a = por.putIfAbsent(nome, () => _Acumulo(nome, f.outroGm));
@@ -142,23 +150,31 @@ class CidadeNavi extends ChangeNotifier {
     }
     _conta = conta;
     _perfil = perfil;
-    await _carregarApelidos();
+    final api = _api!;
     _ocupado = true;
+    await _carregarApelidos();
+    if (api != _api) return;
     estado = EstadoCidade.conectando;
     erro = null;
     notifyListeners();
     try {
-      situacao = await _api!.entrar(perfil);
+      final entrada = await api.entrar(perfil);
+      if (api != _api) return;
+      situacao = entrada;
       _marcarRelogio(situacao!.agoraSegundos);
       await _buscarFatos();
+      if (api != _api) return;
       estado = EstadoCidade.conectada;
       _iniciar();
     } on FalhaApi catch (e) {
+      if (api != _api) return;
       estado = EstadoCidade.erro;
       erro = e.mensagem;
     } finally {
-      _ocupado = false;
-      notifyListeners();
+      if (api == _api) {
+        _ocupado = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -171,10 +187,11 @@ class CidadeNavi extends ChangeNotifier {
 
   /// Pede o que mudou. Se a cidade reiniciou (o servidor ainda não guarda
   /// nada em disco), o NAVI entra de novo sozinho.
-  Future<bool> confirmarEncontro(String meu,String outro) async {
-    final api=_api;
-    if(api==null)throw const FalhaApi('Entre na cidade antes de confirmar.');
-    return api.confirmarEncontro(meu,outro);
+  Future<bool> confirmarEncontro(String meu, String outro) async {
+    final api = _api;
+    if (api == null)
+      throw const FalhaApi('Entre na cidade antes de confirmar.');
+    return api.confirmarEncontro(meu, outro);
   }
 
   Future<void> atualizar() async {
@@ -184,25 +201,33 @@ class CidadeNavi extends ChangeNotifier {
     try {
       try {
         final nova = await api.situacao();
+        if (api != _api) return;
         if (nova.agoraSegundos < _agoraSeg) _limpar(); // a cidade recomeçou
         situacao = nova;
         _marcarRelogio(nova.agoraSegundos);
       } on FalhaApi {
+        if (api != _api) return;
         final perfil = _perfil;
         if (perfil == null) rethrow;
         _limpar();
-        situacao = await api.entrar(perfil);
+        final entrada = await api.entrar(perfil);
+        if (api != _api) return;
+        situacao = entrada;
         _marcarRelogio(situacao!.agoraSegundos);
       }
       await _buscarFatos();
+      if (api != _api) return;
       estado = EstadoCidade.conectada;
       erro = null;
     } on FalhaApi catch (e) {
+      if (api != _api) return;
       estado = EstadoCidade.erro;
       erro = e.mensagem;
     } finally {
-      _ocupado = false;
-      notifyListeners();
+      if (api == _api) {
+        _ocupado = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -210,6 +235,7 @@ class CidadeNavi extends ChangeNotifier {
     final api = _api!;
     while (true) {
       final r = await api.fatos(desde: _cursor);
+      if (api != _api) return;
       _fatos.addAll(r.fatos);
       _cursor = r.cursor;
       _marcarRelogio(r.agoraSegundos);
@@ -245,6 +271,7 @@ class CidadeNavi extends ChangeNotifier {
   void desconectar() {
     parar();
     _limpar();
+    _ocupado = false;
     _api = null;
     _perfil = null;
     _conta = 'local';
@@ -256,6 +283,7 @@ class CidadeNavi extends ChangeNotifier {
   @override
   void dispose() {
     parar();
+    _api = null;
     super.dispose();
   }
 
@@ -267,7 +295,9 @@ class CidadeNavi extends ChangeNotifier {
     _apelidos = {..._apelidos, nome: limpo};
     notifyListeners();
     try {
-      final prefs = await SharedPreferences.getInstance().timeout(_esperaMaxima);
+      final prefs = await SharedPreferences.getInstance().timeout(
+        _esperaMaxima,
+      );
       await prefs.setString('$_chaveApelidos.$_conta', jsonEncode(_apelidos));
     } catch (_) {
       // Sem armazenamento (ex.: testes): o apelido vale até fechar o app.
@@ -276,7 +306,9 @@ class CidadeNavi extends ChangeNotifier {
 
   Future<void> _carregarApelidos() async {
     try {
-      final prefs = await SharedPreferences.getInstance().timeout(_esperaMaxima);
+      final prefs = await SharedPreferences.getInstance().timeout(
+        _esperaMaxima,
+      );
       final texto = prefs.getString('$_chaveApelidos.$_conta');
       if (texto == null) {
         _apelidos = {};

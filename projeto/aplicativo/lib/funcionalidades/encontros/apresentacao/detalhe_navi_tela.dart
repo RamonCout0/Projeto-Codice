@@ -71,6 +71,10 @@ class DetalheNaviTela extends StatelessWidget {
                     ),
                   ),
                 if (atual.gm) const SizedBox(height: 12),
+                Text('${atual.vinculo} · ${atual.afinidade}% de afinidade',style:Estilos.corpoSuave),
+                const SizedBox(height:8),
+                BarraProgresso(atual.afinidade.clamp(0,100)/100,cor:atual.cor,altura:8),
+                const SizedBox(height:8),
                 Text(
                   "${atual.impressao} · "
                   '${atual.encontros} ${atual.encontros == 1 ? 'encontro' : 'encontros'}',

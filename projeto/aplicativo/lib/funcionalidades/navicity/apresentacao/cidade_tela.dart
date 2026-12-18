@@ -1,3 +1,5 @@
+import 'relatos.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../../diario/estado/estado_codice.dart';
@@ -42,6 +44,16 @@ class CidadeTela extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
+                if (cidade.fatos.isNotEmpty)
+                  CartaoLista(
+                    icone: Ic.livroAberto,
+                    corIcone: Cores.roxo,
+                    titulo: 'Histórias de $nome',
+                    subtitulo: 'Relembre encontros e compartilhe uma lição',
+                    onTap: () => Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute(builder: (_) => const Relatos())),
+                  ),
                 if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
                   CartaoLista(
                     icone: Ic.lugar,

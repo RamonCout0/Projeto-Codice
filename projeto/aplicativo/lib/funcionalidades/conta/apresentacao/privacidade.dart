@@ -1,3 +1,7 @@
+import '../../../app/integracoes.dart';
+import '../../../app/plataforma.dart'
+    if (dart.library.io) '../../../app/plataforma_io.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -233,6 +237,22 @@ class _PrivacidadeState extends State<Privacidade> {
                 ),
               ),
               const SizedBox(height: 18),
+              if (androidNativo)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.tune, color: Cores.roxo),
+                  title: const Text('Atalhos do celular'),
+                  subtitle: const Text('Aplicativos e permissões do Android'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: ocupado
+                      ? null
+                      : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const PainelIntegracoes(),
+                          ),
+                        ),
+                ),
               if (b.suportado) ...[
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,

@@ -1,3 +1,5 @@
+import 'integracoes.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:codice_app/app/navegacao_abas.dart';
 import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
@@ -21,6 +23,7 @@ class RaizCodice extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => Sessao()),
+        ChangeNotifierProvider(create: (_) => Integracoes()..carregar()),
         ChangeNotifierProxyProvider<Sessao, EstadoCodice>(
           create: (_) => (criarDiario?.call() ?? EstadoCodice())..carregar(),
           update: (_, sessao, anterior) {

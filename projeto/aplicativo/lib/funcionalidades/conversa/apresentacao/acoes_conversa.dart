@@ -1,3 +1,5 @@
+import '../../../app/integracoes.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -112,8 +114,32 @@ class _AcoesState extends State<AcoesConversa> with WidgetsBindingObserver {
         aviso('Registro salvo no Diário.');
         return;
       }
-      if (acao == 'nota' && texto.isEmpty) {
-        aviso('Digite o texto da nota antes de compartilhar.');
+      if (acao == 'contato' && texto.isNotEmpty) {
+        aviso('Esvazie o rascunho antes de escolher um telefone.');
+        return;
+      }
+      if (acao == 'navegar') {
+        final link = Uri.tryParse(texto);
+        if (link == null ||
+            link.scheme != 'https' ||
+            link.host.isEmpty ||
+            link.userInfo.isNotEmpty) {
+          aviso('Digite um endereço completo que comece com https://');
+          return;
+        }
+      }
+      final minutos = int.tryParse(texto) ?? 0;
+      if (acao == 'timer' && (minutos < 1 || minutos > 1440)) {
+        aviso('Digite a duração no rascunho em minutos, de 1 a 1440.');
+        return;
+      }
+      if (acao == 'ligar' && !RegExp(r'^\+?[0-9 ()-]{3,25}$').hasMatch(texto)) {
+        aviso('Digite somente um número de telefone no rascunho.');
+        return;
+      }
+      if (const {'nota', 'rota', 'sms', 'email'}.contains(acao) &&
+          texto.isEmpty) {
+        aviso('Preencha o rascunho antes de abrir o aplicativo.');
         return;
       }
       if (acao == 'ditar') {
@@ -138,9 +164,26 @@ class _AcoesState extends State<AcoesConversa> with WidgetsBindingObserver {
         );
         if (ok != true || !mounted) return;
       }
-      final r = await canal.invokeMethod<String>(acao, {
-        'texto': acao == 'ditar' ? '' : texto,
-      });
+      final r = await canal.invokeMethod<String>(
+        acao == 'foco' ? 'timer' : acao,
+        {
+          'texto': acao == 'foco'
+              ? '25'
+              : const {
+                  'bateria',
+                  'camera',
+                  'som',
+                  'ditar',
+                  'contato',
+                }.contains(acao)
+              ? ''
+              : texto,
+        },
+      );
+      if (acao == 'bateria') {
+        aviso(r ?? 'Carga indisponível');
+        return;
+      }
       if (mounted && r != null && r.trim().isNotEmpty) {
         final novo = '${widget.campo.text} $r'.trim();
         widget.campo.value = TextEditingValue(
@@ -177,18 +220,26 @@ class _AcoesState extends State<AcoesConversa> with WidgetsBindingObserver {
         icon: Icon(lendo ? Icons.stop : Icons.volume_up),
         onPressed: ocupado ? null : ler,
       ),
-      if (android)
+      if (android &&
+          context.watch<Integracoes>().pronto &&
+          context.watch<Integracoes>().ocultos.length < atalhos.length)
         PopupMenuButton<String>(
           enabled: !ocupado,
           onSelected: agir,
           tooltip: 'Usar rascunho no Android',
-          itemBuilder: (_) => const [
-            PopupMenuItem(
-              value: 'agenda',
-              child: Text('Criar evento no calendário'),
-            ),
-            PopupMenuItem(value: 'alarme', child: Text('Abrir alarme')),
-            PopupMenuItem(value: 'nota', child: Text('Compartilhar como nota')),
+          itemBuilder: (_) => [
+            for (final e in atalhos.entries)
+              if (!context.read<Integracoes>().ocultos.contains(e.key))
+                PopupMenuItem(
+                  value: e.key,
+                  child: Row(
+                    children: [
+                      Icon(e.value.$2, size: 20),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(e.value.$1)),
+                    ],
+                  ),
+                ),
           ],
         ),
     ],

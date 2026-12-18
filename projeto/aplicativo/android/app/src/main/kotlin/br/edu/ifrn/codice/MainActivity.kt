@@ -6,6 +6,8 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    override fun onDestroy() { mapa.cancelar(); super.onDestroy() }
+    private val mapa by lazy { MapaLocal(this) }
     private val presenca by lazy { PresencaBle(this) }
 
     private var respostaLembrete: MethodChannel.Result? = null
@@ -14,6 +16,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         val canais = engine.dartExecutor.binaryMessenger
+        MethodChannel(canais, "codice/mapa").setMethodCallHandler(mapa)
         MethodChannel(canais, "codice/lembrete").setMethodCallHandler { chamada, resultado ->
             when (chamada.method) {
                 "horario" -> resultado.success(LembreteDiario.horario(this))
@@ -42,6 +45,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onRequestPermissionsResult(codigo: Int, nomes: Array<out String>, resultados: IntArray) {
         super.onRequestPermissionsResult(codigo, nomes, resultados)
+        if (codigo == 7415) mapa.permissaoRespondida()
         if (codigo == 7413) presenca.recebeuPermissao()
         if (codigo == 7414) {
             val permitido = LembreteDiario.permitido(this)

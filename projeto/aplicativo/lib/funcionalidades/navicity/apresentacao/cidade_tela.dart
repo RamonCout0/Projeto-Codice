@@ -1,3 +1,8 @@
+import 'package:flutter/foundation.dart';
+
+import '../../diario/estado/estado_codice.dart';
+import 'mapa.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:codice_app/app/rotas.dart';
@@ -37,6 +42,21 @@ class CidadeTela extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
+                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                  CartaoLista(
+                    icone: Ic.lugar,
+                    corIcone: Cores.verde,
+                    titulo: 'Mapa de descobertas',
+                    subtitulo: context.watch<EstadoCodice>().idade < 14
+                        ? 'Disponível aos 14 anos da NAVI'
+                        : 'GPS e sensores do aparelho',
+                    onTap: () {
+                      if (context.read<EstadoCodice>().idade >= 14)
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(builder: (_) => Mapa(lugares)),
+                        );
+                    },
+                  ),
                 if (lugares.isEmpty)
                   AvisoCidade(cidade)
                 else ...[

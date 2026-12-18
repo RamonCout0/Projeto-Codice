@@ -158,9 +158,15 @@ class _PrivacidadeState extends State<Privacidade> {
       }
     }
     if (!mounted) return null;
+    final instante = DateTime.tryParse(dados['data']?.toString() ?? '')
+        ?.toLocal();
+    final calendario = MaterialLocalizations.of(context);
+    final data = instante == null
+        ? 'sem data'
+        : '${calendario.formatMediumDate(instante)} às ${calendario.formatTimeOfDay(TimeOfDay.fromDateTime(instante), alwaysUse24HourFormat: true)}';
     final resumo = anterior == null
         ? ''
-        : 'Cópia de ${dados['data']} com ${anterior.memorias.length} registros. ';
+        : 'Cópia de $data com ${anterior.memorias.length} registros. ';
     if (restaurar) {
       if (!await confirmar(
         'Restaurar o Diário?',

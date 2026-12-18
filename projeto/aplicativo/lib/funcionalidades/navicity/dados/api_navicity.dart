@@ -10,7 +10,7 @@ import 'package:codice_app/funcionalidades/conta/dados/api_codice.dart'
 
 /// Endereço do servidor da NAVICity (veja servidor/README.md). Na rede
 /// privada (Tailscale) ele é HTTP, porque nenhum segredo trafega: cada pedido
-/// é assinado e a chave privada nunca sai do aparelho.
+/// é assinado. A cópia opcional de continuidade inclui a semente cifrada.
 ///   flutter run --dart-define=NAVICITY_URL=http://100.x.y.z:8080
 const enderecoNavicity = String.fromEnvironment(
   'NAVICITY_URL',

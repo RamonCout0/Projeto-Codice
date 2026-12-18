@@ -19,6 +19,7 @@ class EstadoBloqueio extends State<Bloqueio> with WidgetsBindingObserver {
       fechado = false,
       ocupado = false,
       pronto = false;
+  bool primeiraAbertura = true;
   String? aviso;
   @override
   void initState() {
@@ -39,6 +40,7 @@ class EstadoBloqueio extends State<Bloqueio> with WidgetsBindingObserver {
       setState(() {
         suportado = dados['suportado'] == true;
         ativo = fechado = dados['ativa'] == true;
+        primeiraAbertura = ativo;
         pronto = true;
         aviso = null;
       });
@@ -58,6 +60,7 @@ class EstadoBloqueio extends State<Bloqueio> with WidgetsBindingObserver {
       final ok = await canal.invokeMethod<bool>(acao);
       if (!mounted || ok != true) return false;
       setState(() {
+        primeiraAbertura = false;
         if (acao != 'abrir') ativo = acao == 'ativar';
         fechado =
             ativo &&
@@ -107,7 +110,9 @@ class EstadoBloqueio extends State<Bloqueio> with WidgetsBindingObserver {
             excluding: oculto,
             child: TickerMode(
               enabled: !oculto,
-              child: pronto ? widget.child : const SizedBox.shrink(),
+              child: pronto && !(primeiraAbertura && fechado)
+                  ? widget.child
+                  : const SizedBox.shrink(),
             ),
           ),
         ),

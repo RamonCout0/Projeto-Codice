@@ -1,3 +1,4 @@
+import '../../navicity/estado/cidade_navi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../diario/estado/estado_codice.dart';
@@ -50,7 +51,9 @@ class _PalcoState extends State<PalcoNavi> {
 
   @override
   Widget build(BuildContext context) {
-    final idade = context.watch<EstadoCodice>().idade;
+    final estado = context.watch<EstadoCodice>();
+    final idade = estado.idade;
+    final humor = context.watch<CidadeNavi>().diario.humor(estado.vinculo);
     final cor = context.watch<Sessao>().perfil.elemento.cor;
     return Container(
       height: 380,
@@ -115,7 +118,8 @@ class _PalcoState extends State<PalcoNavi> {
               curve: Curves.easeOutCubic,
               scale: 0.72 + ((idade == 18 ? forma : idade) - 8) * 0.028,
               alignment: Alignment.bottomCenter,
-              child: const AvatarNavi(
+              child: AvatarNavi(
+                humor: humor.humor,
                 enquadramento: Enquadramento.corpo,
                 alinhamento: Alignment.bottomCenter,
               ),

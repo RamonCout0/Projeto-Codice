@@ -1,3 +1,4 @@
+import '../../navi/dominio/convivencia.dart';
 import '../dados/aprendizado.dart';
 import '../../diario/modelos/memoria.dart';
 import 'acoes_conversa.dart';
@@ -69,8 +70,9 @@ class _ConversaTelaState extends State<ConversaTela> {
       context.read<Sessao>().perfil,
       permitidas,
       idade: estado.idade,
-      lugares: context.read<CidadeNavi>().lugares,
-      encontros: context.read<CidadeNavi>().encontros,
+      diario: context.read<CidadeNavi>().diario,
+      lugares: estado.cidadeLiberada ? context.read<CidadeNavi>().lugares : const [],
+      encontros: estado.cidadeLiberada ? context.read<CidadeNavi>().encontros : const [],
     );
   }
 
@@ -201,6 +203,7 @@ class _ConversaTelaState extends State<ConversaTela> {
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     title: Text(m.texto),
+                    subtitle: Text('Diário · ${dataCurta(m.quando.toLocal())}'),
                     value: enviar.contains(m),
                     onChanged: (v) => atualizar(() {
                       if (v == true) {

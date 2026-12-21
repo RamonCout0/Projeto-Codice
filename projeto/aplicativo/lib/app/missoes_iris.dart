@@ -118,14 +118,14 @@ const missoes = [
   Missao(
     'Portões da NAVICity',
     '14 ANOS → CIDADE',
-    'Com 30 aprendizados, Cidade e Encontros ficam disponíveis. Com o servidor ativo, sua NAVI passeia, conversa e pode recusar convites. Ao voltar, veja as novidades na Home e explore os lugares.',
+    'Com 30 aprendizados, Cidade e Encontros ficam disponíveis. Com o servidor ativo, sua NAVI passeia, conversa e pode recusar convites. Na Home, abra Vida da NAVI → Meu diário para ler o que ela viveu.',
     'Ela pode conhecer alguém com o aplicativo fechado?',
     [
       'Só se o microfone estiver ligado',
       'Sim, enquanto a simulação estiver ativa',
     ],
     1,
-    'A cidade roda no servidor. Os relatos mostram o que aconteceu enquanto você esteve fora.',
+    'A cidade roda no servidor. Em Nosso vínculo, confira o que inspirou o humor da NAVI e quais temas você ensinou.',
     Destino.cidade,
   ),
   Missao(

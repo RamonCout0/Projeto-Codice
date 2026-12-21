@@ -1,3 +1,4 @@
+import '../../navi/apresentacao/vida_navi.dart';
 import '../../conversa/dados/aprendizado.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,8 @@ class HomeTela extends StatelessWidget {
         const PalcoNavi(),
         const SizedBox(height: 18),
         const CartaoNovidade(),
+        const SizedBox(height: 14),
+        const CartaoVida(),
         const SizedBox(height: 14),
         Material(
           color: Cores.roxoFundo,

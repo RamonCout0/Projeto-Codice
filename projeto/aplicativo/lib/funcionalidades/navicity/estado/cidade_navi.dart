@@ -1,3 +1,4 @@
+import '../../navi/dominio/convivencia.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -48,6 +49,8 @@ class CidadeNavi extends ChangeNotifier {
 
   final List<FatoDaCidade> _fatos = [];
   int _cursor = 0;
+  DiarioNavi? _diario;
+  DiarioNavi get diario => _diario ??= DiarioNavi(_fatos);
   int _agoraSeg = 0;
   DateTime? _recebidoEm;
   Map<String, String> _apelidos = {};
@@ -236,6 +239,7 @@ class CidadeNavi extends ChangeNotifier {
     while (true) {
       final r = await api.fatos(desde: _cursor);
       if (api != _api) return;
+      if (r.fatos.isNotEmpty) _diario = null;
       _fatos.addAll(r.fatos);
       _cursor = r.cursor;
       _marcarRelogio(r.agoraSegundos);
@@ -260,6 +264,7 @@ class CidadeNavi extends ChangeNotifier {
   }
 
   void _limpar() {
+    _diario = null;
     _fatos.clear();
     _cursor = 0;
     _agoraSeg = 0;

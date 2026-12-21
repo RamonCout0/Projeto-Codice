@@ -1,3 +1,4 @@
+import '../../navi/dominio/convivencia.dart';
 import '../dados/repositorio_memorias.dart';
 import '../dados/memorias_sqlite.dart';
 
@@ -31,6 +32,8 @@ class EstadoCodice extends ChangeNotifier {
   bool _descartado = false;
   String? erro;
   int revisao = 0;
+  Vinculo? _vinculo;
+  Vinculo get vinculo => _vinculo ??= Vinculo(_memorias);
 
   // Ordena leituras e gravações também quando duas telas agem juntas.
   Future<T> _ordenar<T>(Future<T> Function() operacao) {
@@ -90,6 +93,7 @@ class EstadoCodice extends ChangeNotifier {
 
   Future<void> _reler() async {
     final atuais = await _repositorio.listar();
+    _vinculo = null;
     _aprendizados = contarAprendizados(atuais);
     _memorias
       ..clear()

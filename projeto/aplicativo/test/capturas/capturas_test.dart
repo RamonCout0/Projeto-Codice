@@ -149,6 +149,21 @@ void main() {
     await t.pumpAndSettle();
     await tirar('03_home');
 
+    await t.dragFrom(const Offset(175, 510), const Offset(0, -390));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Vida da NAVI'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Vida da NAVI'));
+    await t.pumpAndSettle();
+    expect(find.text('Nosso vínculo'), findsOneWidget);
+    await tirar('vinculo');
+    await t.tap(find.text('Meu diário'));
+    await t.pumpAndSettle();
+    expect(find.text('Caderno de Frost'), findsOneWidget);
+    await tirar('caderno');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+
     for (final (aba, arq) in [
       ('Conversa', '04_conversa'),
       ('Diário', '05_diario'),

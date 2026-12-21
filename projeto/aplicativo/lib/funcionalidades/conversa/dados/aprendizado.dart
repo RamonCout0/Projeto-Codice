@@ -1,3 +1,4 @@
+import '../../navi/dominio/assuntos.dart';
 import '../../diario/modelos/memoria.dart';
 
 /// As palavras em comum têm prioridade. Desempates privilegiam fatos recentes.
@@ -26,9 +27,15 @@ List<Memoria> selecionarLembrancas(
       )
       .toSet();
   final termos = palavras(pergunta);
+  final temas = assuntos(pergunta);
   final candidatos = [
     for (final m in registros)
-      if (m.pessoal) (m, palavras(m.busca).intersection(termos).length),
+      if (m.pessoal)
+        (
+          m,
+          10 * palavras(m.busca).intersection(termos).length +
+              assuntos(m.busca).intersection(temas).length,
+        ),
   ];
   candidatos.sort((a, b) {
     final porTema = b.$2.compareTo(a.$2);

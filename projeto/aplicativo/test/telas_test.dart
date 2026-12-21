@@ -83,6 +83,24 @@ void main() {
     expect(find.text('VIGOR'), findsNothing);
     expect(find.textContaining('mudou de emprego'), findsNothing);
 
+    await t.dragFrom(const Offset(175, 510), const Offset(0, -390));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Vida da NAVI'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Vida da NAVI'));
+    await t.pumpAndSettle();
+    expect(find.text('Nosso vínculo'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Revisar memórias'), 250,
+        scrollable: find.byType(Scrollable).last, maxScrolls: 8);
+    await t.pumpAndSettle();
+    expect(find.text('Revisar memórias'), findsOneWidget);
+    await t.tap(find.text('Meu diário'));
+    await t.pumpAndSettle();
+    expect(find.text('Caderno de Frost'), findsOneWidget);
+    expect(find.textContaining('Conheci Iris'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+
     for (final aba in ['Conversa', 'Diário', 'Cidade', 'Encontros', 'Navi']) {
       await t.tap(find.text(aba).last);
       await t.pumpAndSettle();

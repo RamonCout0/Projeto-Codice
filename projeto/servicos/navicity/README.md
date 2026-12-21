@@ -3,7 +3,7 @@
 A NAVICity é o mundo onde os NAVIs continuam vivendo com o app fechado. Este
 servidor (Go) roda a cidade em tempo real e entrega ao app os **fatos** que
 aconteceram com o NAVI do usuário: quem ele encontrou, onde esteve, como a
-relação mudou. Quem transforma os fatos em frase é o Gemma, no celular.
+relação mudou. O aplicativo transforma os fatos em relatos locais. Em **Home → Vida da NAVI → Meu diário**, cada página usa o número sequencial e o relógio da simulação. O [caderno](../../aplicativo/lib/funcionalidades/navi/dominio/convivencia.dart) descarta eventos repetidos pelo número, mostra os mais recentes primeiro e calcula o lugar preferido a partir dos ganhos de afinidade. Os textos funcionam sem Ollama quando os fatos estão disponíveis. A conversa livre usa o modelo no endereço configurado.
 
 - Sem LLM no servidor: a "inteligência" dos NAVIs é código (utility AI com
   sorteio por temperatura, memória com esquecimento e afinidade assimétrica).

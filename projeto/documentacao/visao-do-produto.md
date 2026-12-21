@@ -10,12 +10,13 @@
 - O mundo virtual da NAVICity, o mapa físico e o Diário têm finalidades diferentes. A vida social da personagem deve preservar a privacidade das pessoas.
 - A infância começa aos 8 anos. A adolescência libera a cidade aos 14. A vida adulta aos 18 encerra o primeiro ciclo de crescimento.
 
-## Três formas de acompanhar o progresso
+## Quatro formas de acompanhar o progresso
 
 | Onde olhar | O que o indicador mede | O que acontece ao trocar de aparelho |
 | --- | --- | --- |
 | Guia da Iris | Missões de treino concluídas, de 0 a 12 | O treino começa na instalação nova. |
 | Home e Diário | Textos pessoais distintos, com um ano a cada cinco até os 18 | A idade é recalculada ao restaurar a cópia protegida. |
+| Nosso vínculo | Dias com ensinamentos distintos, assuntos recorrentes e lembranças da mesma data | O painel é recalculado com os registros restaurados e o fuso local. |
 | NAVICity | Experiências sociais da personagem a partir dos 14 anos | A continuidade depende da identidade recuperada e da simulação ainda ativa no mesmo servidor. |
 
 O [histórico de evolução](evolucao.md) mostra como essas partes se conectam. Para testar sem escrever dados pessoais, abra o simulador da missão 9.

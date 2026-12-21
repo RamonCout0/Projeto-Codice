@@ -14,6 +14,8 @@ NAVI que conversa, reage e aparece como uma personagem de verdade.
 
 | Mudança | Como observar | Código ou teste |
 | --- | --- | --- |
+| Vida da NAVI | Confira os assuntos recorrentes e as datas em Nosso vínculo. O caderno mostra a versão da personagem sobre eventos da simulação. | [Tela](../aplicativo/lib/funcionalidades/navi/apresentacao/vida_navi.dart) |
+| Desenvolvimento por idade | Compare os estilos de descoberta, exploração, amizades, escolhas e autonomia. O perfil configurado permanece disponível. | [Regras](../aplicativo/lib/funcionalidades/navi/dominio/convivencia.dart) |
 | Treino da Iris | Abra a missão 9, mova o simulador e volte à Home. O contador real permanece igual. | [Teste das missões](../aplicativo/test/guia_iris_test.dart) |
 | Crescimento seletivo | Guarde uma anotação comum e depois um texto pessoal. Só o segundo entra na contagem de aprendizados distintos. | [Estado do Diário](../aplicativo/lib/funcionalidades/diario/estado/estado_codice.dart) |
 | Voz e celular | No Android, revise o ditado, abra Mais opções e escolha um dos 14 atalhos disponíveis conforme suas preferências. | [Catálogo](../aplicativo/lib/app/integracoes.dart) |

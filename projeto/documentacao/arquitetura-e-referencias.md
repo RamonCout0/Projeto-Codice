@@ -42,6 +42,18 @@ flowchart TD
 - [Guia](../aplicativo/lib/app/guia_iris.dart) controla o mapa, as animações, as respostas e a retomada. Sem acesso às preferências, o treino segue na sessão atual. O simulador usa um contador temporário de 0 a 50.
 - [Estado do Diário](../aplicativo/lib/funcionalidades/diario/estado/estado_codice.dart) calcula a idade real. Reiniciar o treino preserva as memórias. A administração da Iris na cidade usa uma credencial separada.
 
+## Vida da NAVI
+
+A [tela](../aplicativo/lib/funcionalidades/navi/apresentacao/vida_navi.dart) combina duas fontes independentes. As [regras de convivência](../aplicativo/lib/funcionalidades/navi/dominio/convivencia.dart) produzem dados derivados em memória, sem nova tabela ou chamada de rede.
+
+| Origem | Cálculo e atualização | Limite |
+| --- | --- | --- |
+| EstadoCodice | A releitura do repositório invalida o vínculo. Textos pessoais normalizados alimentam dias, temas, mudanças simples de opinião e aniversários. | O cálculo da idade continua separado. As notas comuns ficam fora do vínculo. |
+| CidadeNavi | A entrada de novos fatos ou a limpeza da sessão invalida o caderno. O número de sequência identifica uma página na simulação. | Eventos sem narrativa são ignorados. O relógio começa no dia 1 da cidade. |
+| ConversaGemma | O contexto temático é reconstruído com as fontes aceitas naquele envio. A etapa orienta o estilo. A partir dos 14 anos, o episódio mais recente e o local preferido podem acompanhar o contexto da cidade. | O histórico do chat continua no pedido. Desmarcar uma fonte não desfaz envios anteriores. |
+
+O [vocabulário](../aplicativo/lib/funcionalidades/navi/dominio/assuntos.dart) associa termos a nove temas. Na seleção, uma palavra coincidente vale dez pontos e cada tema comum vale um. Em empate, prevalece o registro mais recente. A lista mantém o limite de seis sugestões.
+
 ## Percurso de uma memória
 
 | Etapa | O que verificar no código |

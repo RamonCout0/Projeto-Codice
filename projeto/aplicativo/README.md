@@ -99,6 +99,8 @@ O ponto de entrada é [lib/main.dart](lib/main.dart). As telas e seus dados est�
 
 | Tarefa | Comece por | Confira depois |
 | --- | --- | --- |
+| Ajustar fases, expressões e páginas | [Convivência](lib/funcionalidades/navi/dominio/convivencia.dart) e [Vida da NAVI](lib/funcionalidades/navi/apresentacao/vida_navi.dart) | Execute `flutter test test/convivencia_test.dart test/telas_test.dart` |
+| Relacionar um termo a um interesse | [Assuntos](lib/funcionalidades/navi/dominio/assuntos.dart) | Revise as sugestões e teste a exclusão de notas comuns |
 | Mudar o texto ou as alternativas de uma missão | [Roteiro da Iris](lib/app/missoes_iris.dart) | [Teste do guia](test/guia_iris_test.dart) |
 | Alterar animação, mapa ou simulador | [Interface do guia](lib/app/guia_iris.dart) | Texto grande, movimento reduzido e retomada |
 | Abrir uma funcionalidade pelo guia | [Menu](lib/app/menu.dart) | Entrada como visitante e bloqueios da cidade |

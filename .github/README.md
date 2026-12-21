@@ -123,7 +123,24 @@ O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em vo
 | :---: | :---: | :---: |
 | ![Conversa com o campo de rascunho e controles de voz](../projeto/documentacao/imagens/conversa.webp) | ![Lista de NAVIs conhecidas e busca por proximidade](../projeto/documentacao/imagens/encontros.webp) | ![Resumo do Diário e orientação de acesso para visitantes](../projeto/documentacao/imagens/privacidade.webp) |
 
-As 11 imagens foram geradas pelo [teste de capturas](../projeto/aplicativo/test/capturas/capturas_test.dart) no tema noturno. A cidade e o Diário usam dados fictícios. Na Home, os 30 aprendizados da Frost equivalem a 14 anos. Os 35 do simulador pertencem apenas ao exercício. A tela de privacidade mostra o modo visitante fora do Android. Os controles nativos dependem do aparelho.
+As 13 imagens foram geradas pelo [teste de capturas](../projeto/aplicativo/test/capturas/capturas_test.dart) no tema noturno. A cidade e o Diário usam dados fictícios. Na Home, os 30 aprendizados da Frost equivalem a 14 anos. Os 35 do simulador pertencem apenas ao exercício. A tela de privacidade mostra o modo visitante fora do Android. Os controles nativos dependem do aparelho.
+
+### Vida da NAVI
+
+Na **Home**, role até **Vida da NAVI**. A primeira aba explica como as histórias que você ensinou se relacionam. A segunda conta o que a personagem viveu na NAVICity.
+
+| Nosso vínculo | Meu diário |
+| :---: | :---: |
+| <img src="../projeto/documentacao/imagens/vinculo.webp" width="285" alt="Frost aos 14 anos com a expressão de alegria e uma pergunta sobre música"> | <img src="../projeto/documentacao/imagens/caderno.webp" width="285" alt="Caderno de Frost com dois episódios da Biblioteca Velha e seus números de origem"> |
+
+**Experimente com música.** Guarde “Eu toco violão com meu avô” e “Aprendi uma canção nova no piano” como ensinamentos. Em **Nosso vínculo**, expanda **música** para rever os dois textos e as datas. O tema aparece como recorrente. Em Conversa, pergunte sobre música e confira quais lembranças foram sugeridas antes de enviar. O sistema usa um vocabulário local de nove temas. Palavras com mais de um significado podem sugerir relações incorretas.
+
+- **Dias compartilhados.** O painel conta os dias de registros pessoais distintos. Dois textos no mesmo dia podem gerar dois aprendizados e um dia de convivência. Não existe penalidade por ausência. No aniversário de um registro de outro ano, abra **Neste dia, em outro ano** para rever a lembrança mais recente da data.
+- **Mudança de opinião.** “Eu gosto de tocar violão” e “Eu não gosto mais de tocar violão” geram um convite à revisão. O reconhecimento cobre frases simples com o mesmo complemento. Em **Revisar memórias**, você decide se mantém, altera ou exclui o registro. As duas versões continuam contando enquanto forem ensinamentos distintos.
+- **Expressão.** O último episódio narrado pode indicar curiosidade, alegria, surpresa, carinho ou reflexão. Antes dos episódios, o painel usa os dias compartilhados. A expressão é simulada e alguns estados usam a mesma arte.
+- **Caderno da personagem.** A partir dos 14 anos, o aplicativo transforma acontecimentos disponíveis na cidade em páginas com horário da simulação, reflexão e número do evento. Duas ou mais conversas com aumento de afinidade no mesmo local podem gerar uma preferência. O local com mais conversas positivas ganha destaque. Isso orienta a conversa e não controla a movimentação no servidor.
+
+O caderno é reconstruído com os eventos disponíveis. Reiniciar a simulação pode remover essas histórias. A cópia protegida do Diário pessoal não guarda páginas da cidade. Ler um relato ou ganhar afinidade não aumenta a idade.
 
 ### As expressões da NAVI
 
@@ -141,9 +158,13 @@ Em **Menu → Personalidade**, o nome, o elemento e os traços influenciam a for
 
 | Memórias pessoais distintas | Idade da NAVI | Experiência |
 | ---: | --- | --- |
-| 0 a 29 | 8 a 13 anos | A criança conhece a pessoa pelo Diário. As abas Cidade e Encontros mostram quantas memórias faltam. |
-| 30 a 49 | 14 a 17 anos | A cidade abre. A NAVI encontra outras personagens e a pessoa pode acompanhar relatos, dar apelidos e explorar o mapa no Android. |
-| 50 ou mais | 18 anos | A Home indica a conclusão da primeira etapa. O diário continua recebendo memórias e a idade para de aumentar. |
+| 0 a 14 | 8 a 10 anos | **Descoberta** • Perguntas simples e exemplos concretos. |
+| 15 a 29 | 11 a 13 anos | **Exploração** • Comparação de ideias e interesses. |
+| 30 a 39 | 14 a 15 anos | **Amizades** • Cidade e Encontros são liberados. A NAVI pode comentar os episódios vividos. |
+| 40 a 49 | 16 a 17 anos | **Escolhas** • Ela é incentivada a explicar preferências e discordar com respeito. |
+| 50 ou mais | 18 anos | **Autonomia** • Ela pode sugerir alternativas e explicar opiniões. O Diário continua recebendo memórias. |
+
+As cinco etapas orientam as respostas do modelo. O comportamento pode variar. As regras de desbloqueio e idade são calculadas pelo aplicativo.
 
 A idade acompanha a quantidade atual de textos pessoais distintos. Editar uma lembrança pode alterar a contagem se criar ou remover uma repetição. Excluir pode reduzir a idade e fechar novamente as abas. O Diário preserva textos repetidos. Para a idade, textos iguais após normalizar maiúsculas, espaços e pontuação contam uma vez. A conclusão indica o marco de crescimento da personagem.
 
@@ -373,6 +394,10 @@ flowchart TD
     D -->|Cópia manual| B["Cifragem no aplicativo"]
     B -->|Pacote protegido| A
     P --> C["NAVICity em Go"]
+    C -->|Eventos| J["Caderno da NAVI"]
+    D -->|Ensinamentos| V["Temas e vínculo"]
+    J --> HN["Vida da NAVI"]
+    V --> HN
     P --> O["Ollama e Gemma"]
     UI --> H["Sensores e canais Android"]
     H --> K["Cofre local das marcações"]
@@ -405,7 +430,7 @@ flutter build apk --debug
 flutter build web --release --no-web-resources-cdn
 ```
 
-O [teste do guia](../projeto/aplicativo/test/guia_iris_test.dart) percorre as 12 missões, testa retomada e reinício e abre o mapa com texto ampliado em tela pequena. As [instruções do app](../projeto/aplicativo/README.md#regenerar-as-prévias) permitem reproduzir as capturas.
+O [teste de convivência](../projeto/aplicativo/test/convivencia_test.dart) cobre as cinco fases, a seleção por temas, as lembranças de outros anos e a origem das páginas. O [teste do guia](../projeto/aplicativo/test/guia_iris_test.dart) percorre as 12 missões, testa retomada e reinício e abre o mapa com texto ampliado em tela pequena. As [instruções do app](../projeto/aplicativo/README.md#regenerar-as-prévias) permitem reproduzir as capturas.
 
 A suíte cobre a lógica de progressão, a migração de um banco real v1, a reabertura do SQLite, o CRUD, a busca, a navegação e clientes HTTP. A documentação técnica explica como executar os testes que dependem de uma NAVICity ativa e como regenerar os recursos da versão web. [Arquitetura e verificação](../projeto/documentacao/arquitetura-e-referencias.md)
 

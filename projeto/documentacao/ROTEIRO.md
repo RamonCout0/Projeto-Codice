@@ -30,7 +30,7 @@ A idade mede aprendizado pessoal. Autonomia, reputação, afinidade e índole t�
 | Íris • parcial | O treino animado já tem 12 missões, mapa, retomada local, simulador e atalhos. Falta oferecer ajuda contextual sobre os próprios controles em cada tela e reconhecer ações reais concluídas com consentimento. Separar a guia pública da administração da GM. | Uma pessoa nova cria a NAVI, guarda a primeira memória, entende os 14 e os 18 anos e retoma o tutorial no ponto em que parou. Somente administradores autorizados alteram Íris. |
 | Corpo e identidade • parcial | Hoje a escala muda na Home. Permitir criar e visualizar a aparência adulta desde o início, derivar formas temporárias infantis e adolescentes e manter a identidade visual em todas as telas. | As formas preservam rosto, cores, proporções e animações. Aos 18, a pessoa pode rever uma forma anterior sem perder autonomia nem alterar a idade. |
 | Cuidado cotidiano • parcial | A Home faz uma pergunta e o lembrete opcional varia o texto. Criar curiosidades ligadas a fatos anteriores, com horários silenciosos, escolha de frequência, vibração opcional e pausa. | A NAVI lembra de perguntar pela prova depois do dia certo, aceita não receber resposta e não expõe o assunto na tela bloqueada. |
-| Vínculo familiar • pendente | Permitir escolher como a NAVI se dirige à pessoa, incluindo pai, mãe, nome ou outro tratamento. Modelar necessidades de convivência, humor e atenção sem penalizar ausências. | Depois de uma pausa, a pessoa pode voltar no próprio ritmo, sem perder aprendizados ou receber cobranças. |
+| Vínculo familiar • parcial | O painel já mostra dias compartilhados, lembranças da data e humor simulado. Permitir escolher como a NAVI se dirige à pessoa, incluindo pai, mãe, nome ou outro tratamento. Modelar necessidades de convivência, humor e atenção sem penalizar ausências. | Depois de uma pausa, a pessoa pode voltar no próprio ritmo, sem perder aprendizados ou receber cobranças. |
 
 ### 2. Infância, dos 8 aos 13 anos
 
@@ -38,9 +38,9 @@ A idade mede aprendizado pessoal. Autonomia, reputação, afinidade e índole t�
 
 | Frente | Ponto de partida e entrega em aberto | Como reconhecer a conclusão |
 | --- | --- | --- |
-| Conhecimento pessoal • parcial | A confirmação e a comparação de textos já existem. Construir um dicionário de fatos, palavras-chave, relações, datas e origem. Detectar paráfrases, correções e mudanças de preferência. | “Adoro basquete” e “Basquete é meu esporte favorito” não rendem dois aprendizados equivalentes. Uma correção substitui o fato com confirmação. |
-| Personalidade adquirida • parcial | Elemento e traços são configuráveis. Incorporar interesses, hábitos e valores aprendidos, mantendo registro de como surgiram. | A NAVI distingue “você gosta”, “aprendi com você” e “descobri que eu gosto”. Uma sugestão da IA nunca vira fato sobre a pessoa automaticamente. |
-| Memória de longo prazo • parcial | A seleção atual usa palavras e etiquetas. Recuperar episódios relacionados pelo significado, indicar a origem e oferecer revisão, correção e esquecimento em todas as cópias do app. | A pessoa consegue descobrir de onde veio uma resposta e excluir o dado. Uma busca posterior não o recupera de um resumo antigo. |
+| Conhecimento pessoal • parcial | A revisão reconhece frases simples de gosto e negação com o mesmo complemento. Construir um dicionário de fatos, palavras-chave, relações, datas e origem. Detectar paráfrases, correções e mudanças de preferência. | “Adoro basquete” e “Basquete é meu esporte favorito” não rendem dois aprendizados equivalentes. Uma correção substitui o fato com confirmação. |
+| Personalidade adquirida • parcial | Além do perfil configurável, boas conversas na cidade podem indicar um lugar favorito. Incorporar interesses, hábitos e valores aprendidos, mantendo registro de como surgiram. | A NAVI distingue “você gosta”, “aprendi com você” e “descobri que eu gosto”. Uma sugestão da IA nunca vira fato sobre a pessoa automaticamente. |
+| Memória de longo prazo • parcial | A seleção usa palavras, etiquetas e nove temas locais. O painel permite consultar os textos de origem e as datas. Recuperar episódios relacionados pelo significado, indicar a origem e oferecer revisão, correção e esquecimento em todas as cópias do app. | A pessoa consegue descobrir de onde veio uma resposta e excluir o dado. Uma busca posterior não o recupera de um resumo antigo. |
 | Progresso • decisão | Hoje cinco textos pessoais distintos dão um ano. Definir como lidar com equivalência semântica, marcos já atingidos e redução de idade após exclusões. | Testar os limites 29/30 e 49/50, reclassificações, exclusões e restauração. Mostrar o efeito antes de confirmar uma ação que fecha abas. |
 | Inteligência no celular • pendente | Hoje o modelo depende de um computador ou servidor acessível. Avaliar execução no próprio aparelho, consumo de memória e bateria, distribuição e licença do modelo. | Com o modelo disponível, conversar em modo avião num aparelho compatível. Em aparelhos limitados, manter o Diário e os comandos locais. |
 
@@ -60,11 +60,13 @@ A NAVI começa a formar opiniões próprias. Pode gostar do mesmo esporte que vo
 
 | Frente | Entrega em aberto | Critério de conclusão |
 | --- | --- | --- |
-| Independência • parcial | Passar de instruções de conversa por fase para decisões persistentes, com gostos próprios, limites, iniciativas e consequências. | Uma decisão tem motivo rastreável, influencia a interação seguinte e não aumenta a idade. |
+| Independência • parcial | Passar de cinco etapas de conversa e uma preferência calculada por afinidade para decisões persistentes, com gostos próprios, limites, iniciativas e consequências. | Uma decisão tem motivo rastreável, influencia a interação seguinte e não aumenta a idade. |
 | Restrições sociais • decisão | Definir cuidados com situações hostis durante a adolescência e limites progressivos de convivência. | A NAVI pode se afastar, procurar orientação e retomar vínculos sem divulgar dados do usuário. |
 | Educação • parcial | Elogios e orientações já podem ser guardados. Relacioná-los ao evento de origem e usá-los nas decisões futuras da simulação. | Após um conflito, a NAVI pode reparar o erro, lembrar do conselho e explicar por que agiu diferente. |
 
 ### 5. A vida secreta da NAVICity
+
+**Caderno da personagem • parcial.** O app já narra eventos em primeira pessoa, com hora simulada, origem e reflexão por regras. Falta preservar o histórico após reinícios do servidor, permitir exclusão seletiva e construir relatos que relacionem vários episódios. Validar a recuperação em outro aparelho e a separação por conta antes de oferecer continuidade do caderno.
 
 **Cena de referência.** Você volta à noite e encontra um relato da sua NAVI. Ela conheceu Luna na biblioteca, discutiu na praça e quer ouvir sua opinião. O usuário acompanha o que a personagem decidiu contar e pode orientá-la.
 

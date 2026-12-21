@@ -145,10 +145,27 @@ Pedido? interpretar(String entrada, DateTime agora) {
   const orientacao = Pedido.aviso(
     'Confira o dia e a hora. Tente “me acorde às 7h” ou “agende reunião amanhã às 14:30”.',
   );
+  // Meio-dia e meia-noite não exigem a forma "às 12h".
+  final horario = s
+      .replaceFirst(
+        RegExp(r'\s+(?:ao |às? |a )?meio[- ]dia$', caseSensitive: false),
+        ' às 12h',
+      )
+      .replaceFirst(
+        RegExp(r'\s+(?:às? |a )?meia[- ]noite$', caseSensitive: false),
+        ' às 00h',
+      )
+      .replaceFirst(
+        RegExp(
+          r' e meia(?= da (?:tarde|noite|manhã)$|$)',
+          caseSensitive: false,
+        ),
+        ':30',
+      );
   final partes = RegExp(
     r'^(.+?)\s+[aà]s?\s+(\d{1,2}|[a-zêã]+(?: e (?:uma|duas|três))?)(?:(?:h|:)(\d{2})?| horas?)?(?: (da manhã|da tarde|da noite))?$',
     caseSensitive: false,
-  ).firstMatch(s);
+  ).firstMatch(horario);
   if (partes == null || s.endsWith(':')) return orientacao;
   var hora = _numero(partes[2]!);
   final minuto = int.tryParse(partes[3] ?? '0') ?? 0;
@@ -158,6 +175,11 @@ Pedido? interpretar(String entrada, DateTime agora) {
     hora = hora % 12 + (normalizar(partes[4]!) == 'da manha' ? 0 : 12);
   }
   final prefixo = partes[1]!;
+  if (RegExp(
+    r'\b(?:às|as)\s+|\b\d{1,2}(?:h\d{0,2}|:\d\d)\b|\b\d{1,2}/\d{1,2}',
+    caseSensitive: false,
+  ).hasMatch(prefixo))
+    return orientacao;
   final base = normalizar(prefixo);
   final amanha = RegExp(r'\bamanha\b').hasMatch(base);
   final hoje = RegExp(r'\bhoje\b').hasMatch(base);

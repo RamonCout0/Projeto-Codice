@@ -27,6 +27,7 @@ type Sim struct {
 
 	fila     fila
 	seq      uint64
+	fonte    *rand.PCG
 	rng      *rand.Rand
 	fatos    []Fato
 	seqFatos uint64
@@ -35,12 +36,13 @@ type Sim struct {
 // Nova cria a cidade. A mesma semente com as mesmas entradas produz
 // exatamente os mesmos fatos: é o que permite reproduzir um bug.
 func Nova(m *Mapa, semente uint64) *Sim {
+	fonte := rand.NewPCG(semente, semente^0x9E3779B97F4A7C15)
 	return &Sim{
 		mapa:      m,
 		porID:     make(map[NaviID]*Navi),
 		presentes: make([][]NaviID, m.NumAreas()),
 		// PCG é rápido, tem estado pequeno e é reproduzível entre versões do Go.
-		rng: rand.New(rand.NewPCG(semente, semente^0x9E3779B97F4A7C15)),
+		fonte: fonte, rng: rand.New(fonte),
 	}
 }
 

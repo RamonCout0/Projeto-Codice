@@ -212,7 +212,16 @@ void main() {
     await t.tap(find.byTooltip('abrir menu').first);
     await tirar('10_menu');
     await t.tap(find.text('Privacidade e conta'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Apagar Diário local'));
     await tirar('privacidade');
+    await t.tap(find.text('Apagar Diário local'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 350));
+    expect(find.text('Apagar o Diário deste aparelho?'), findsOneWidget);
+    await t.tap(find.text('Cancelar'));
+    await t.pumpAndSettle();
+    expect(find.text('Apagar Diário local'), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('abrir menu').first);

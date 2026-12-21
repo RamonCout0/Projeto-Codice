@@ -13,6 +13,9 @@ services:
       # Dentro do container a API escuta em todas as interfaces dele; quem
       # decide quem alcança é o "ports" abaixo.
       NAVICITY_ENDERECO: 0.0.0.0:8080
+      NAVICITY_DADOS: /dados
+    volumes:
+      - cidade:/dados
     # Só no IP do Tailscale, nunca em 0.0.0.0 (só a rede privada alcança a cidade). O IP vem
     # do .env (TAILSCALE_IP). Sem ele o padrão é loopback: seguro, mas o
     # celular não alcança. Não use ":?" aqui: o compose interpola o arquivo
@@ -44,3 +47,6 @@ services:
       TIME_SCALE: ${TIME_SCALE:-1}
     mem_limit: 2g
     restart: unless-stopped
+
+volumes:
+  cidade:

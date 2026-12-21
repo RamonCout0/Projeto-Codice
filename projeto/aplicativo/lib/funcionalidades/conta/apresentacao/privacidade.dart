@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
+
 import '../../../app/integracoes.dart';
 import '../../../app/plataforma.dart'
     if (dart.library.io) '../../../app/plataforma_io.dart';
@@ -140,12 +144,13 @@ class _PrivacidadeState extends State<Privacidade> {
     final dados = await s.api.continuidade();
     final versao = dados['versao'] as int;
     if (!mounted) return null;
-    if (versao == 0 && restaurar)
+    final semCopia = versao == 0 || dados['removida'] == true;
+    if (semCopia && restaurar)
       return 'Ainda não há cópia nesta conta. Crie uma no celular antigo.';
-    final segredo = await chave(gerar: versao == 0);
+    final segredo = await chave(gerar: semCopia);
     if (segredo == null || !mounted) return null;
     Copia? anterior;
-    if (versao > 0) {
+    if (!semCopia) {
       try {
         anterior = await Copia.abrir(
           dados['pacote'] as String,
@@ -185,6 +190,69 @@ class _PrivacidadeState extends State<Privacidade> {
       return null;
     await servico.salvar(segredo, versao);
     return 'Cópia ${versao + 1} salva. Guarde a chave separadamente.';
+  }
+
+  Future<String?> exportar() async {
+    final diario = context.read<EstadoCodice>();
+    if (!await confirmar(
+          'Exportar um arquivo legível?',
+          'O JSON contém todas as notas deste Diário, inclusive textos privados, etiquetas e datas. Qualquer pessoa com o arquivo poderá lê-lo. Guarde em local protegido. Para trocar de aparelho, use a cópia protegida.',
+          'Escolher destino',
+        ) ||
+        !mounted)
+      return null;
+    final lista = await diario.paraCopia();
+    if (!mounted || !identical(context.read<EstadoCodice>(), diario))
+      return null;
+    final destino = await FilePicker.saveFile(
+      fileName: 'diario-codice.json',
+      mimeType: 'application/json',
+      bytes: utf8.encode(
+        jsonEncode({
+          'formato': 1,
+          'diario': [
+            for (final m in lista)
+              {...m.toJson(), 'quando': m.quando.toUtc().toIso8601String()},
+          ],
+        }),
+      ),
+    );
+    return destino == null
+        ? 'Exportação cancelada.'
+        : 'Arquivo gerado com ${lista.length} registros. Confira o destino escolhido.';
+  }
+
+  Future<String?> excluirLocal() async {
+    final diario = context.read<EstadoCodice>();
+    final revisao = diario.revisao;
+    if (!await confirmar(
+          'Apagar o Diário deste aparelho?',
+          'Excluir definitivamente ${diario.memorias.length} registros do Diário atual? A idade volta aos 8 anos e as abas sociais serão bloqueadas. A conta, a cópia no servidor, a conversa e outros Diários permanecem.',
+          'Apagar registros',
+        ) ||
+        !mounted ||
+        !identical(context.read<EstadoCodice>(), diario))
+      return null;
+    await diario.limparDiario(revisao);
+    return 'Diário local apagado.';
+  }
+
+  Future<String?> excluirRemota() async {
+    final sessao = context.read<Sessao>();
+    final dono = sessao.espaco;
+    final dados = await sessao.api.continuidade();
+    if (!mounted || sessao.espaco != dono) return null;
+    if (dados['pacote'] == null) return 'Não há cópia protegida nesta conta.';
+    if (!await confirmar(
+          'Excluir a cópia de ${sessao.usuario}?',
+          'A versão ${dados["versao"]} será removida do servidor. Nem a chave poderá recuperá-la. O Diário do aparelho e o perfil permanecem.',
+          'Excluir cópia',
+        ) ||
+        !mounted ||
+        sessao.espaco != dono)
+      return null;
+    await sessao.api.excluirCopia(dados['versao'] as int);
+    return 'Cópia excluída do servidor.';
   }
 
   Future<String?> importar() async {
@@ -330,6 +398,35 @@ class _PrivacidadeState extends State<Privacidade> {
                   ),
                 ],
               ],
+              const Divider(height: 32),
+              Text(
+                'Seus registros',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (diario.erro != null) Text(diario.erro!),
+              if (!vazio && diario.erro == null) ...[
+                ListTile(
+                  leading: const Icon(Icons.file_download_outlined),
+                  title: const Text('Exportar Diário em JSON'),
+                  subtitle: const Text('Arquivo legível, sem criptografia'),
+                  onTap: ocupado ? null : () => executar(exportar),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.delete_outline),
+                  title: const Text('Apagar Diário local'),
+                  onTap: ocupado ? null : () => executar(excluirLocal),
+                ),
+              ],
+              if (s.usuario != null)
+                ListTile(
+                  leading: const Icon(Icons.cloud_off_outlined),
+                  title: const Text('Excluir cópia do servidor'),
+                  onTap: ocupado ? null : () => executar(excluirRemota),
+                ),
+              if (vazio && s.usuario == null)
+                const Text(
+                  'Após guardar registros, você poderá exportar ou apagar o Diário aqui.',
+                ),
               if (ocupado) const LinearProgressIndicator(),
               if (retorno != null)
                 Padding(

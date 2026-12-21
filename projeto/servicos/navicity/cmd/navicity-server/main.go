@@ -10,7 +10,7 @@
 //
 //	TIME_SCALE  quantos segundos simulados por segundo real (padrão 1)
 //	SEMENTE     semente da aleatoriedade (padrão 42)
-//	NAVICITY_DADOS         pasta onde a configuração da Iris é gravada
+//	NAVICITY_DADOS         pasta da cidade e da Iris (padrão dados)
 //	NAVICITY_ADMIN_TOKEN   chave de administrador (sem ela, /gm/* fica desligada)
 //	NAVICITY_ENDERECO  onde a API escuta, ex.: 0.0.0.0:8080 (vazio = sem API)
 package main
@@ -52,6 +52,9 @@ type config struct {
 
 func lerConfig() (config, error) {
 	c := config{escala: 1, semente: 42, endereco: os.Getenv("NAVICITY_ENDERECO"), dados: os.Getenv("NAVICITY_DADOS"), tokenAdmin: os.Getenv("NAVICITY_ADMIN_TOKEN")}
+	if _, definido := os.LookupEnv("NAVICITY_DADOS"); !definido {
+		c.dados = "dados"
+	}
 	if v := os.Getenv("TIME_SCALE"); v != "" {
 		e, err := strconv.ParseFloat(v, 64)
 		if err != nil || e <= 0 {
@@ -69,7 +72,7 @@ func lerConfig() (config, error) {
 	return c, nil
 }
 
-func rodar() error {
+func rodar() (falha error) {
 	cfg, err := lerConfig()
 	if err != nil {
 		return err
@@ -86,12 +89,23 @@ func rodar() error {
 		return err
 	}
 	c := cidade.Nova(s, cfg.escala)
+	if err := c.Preparar(cfg.dados); err != nil {
+		return fmt.Errorf("restaurar cidade: %w", err)
+	}
+	s = c.Motor()
+	if err := s.DefinirTracosGM(sim.IDIris, iris.Tracos.Dominio()); err != nil {
+		return err
+	}
+	defer func() {
+		if err := c.Salvar(); err != nil {
+			falha = fmt.Errorf("salvar cidade: %w", err)
+		}
+	}()
 
 	// O ctx é cancelado quando chega SIGTERM (docker stop) ou Ctrl+C. Isso
 	// importa mais dentro de container: o processo é o PID 1, e o PID 1 que
 	// não trata sinais simplesmente não morre com SIGTERM. O Docker esperaria
-	// o stop_grace_period e mataria na força (SIGKILL). Quando houver
-	// Postgres, é nesse desligamento limpo que salvamos o snapshot.
+	// o stop_grace_period e mataria na força (SIGKILL). A gravação final ocorre depois que o laço para.
 	ctx, parar := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer parar()
 

@@ -103,6 +103,16 @@ class EstadoCodice extends ChangeNotifier {
     _avisar();
   }
 
+  Future<void> limparDiario(int revisaoEsperada) => _ordenar(() async {
+    if (_descartado || erro != null || revisao != revisaoEsperada)
+      throw StateError(
+        'O Diário mudou. Confira os registros e tente novamente.',
+      );
+    await (_repositorio as MemoriasSqlite).limpar();
+    _pergunta = null;
+    await _reler();
+  });
+
   Future<List<Memoria>> paraCopia() => _ordenar(() => _repositorio.listar());
   Future<void> importarVazio(List<Memoria> lista) => _ordenar(() async {
     if (_descartado || lista.isEmpty || conta == null)
@@ -115,7 +125,7 @@ class EstadoCodice extends ChangeNotifier {
     try {
       await _reler();
     } catch (_) {
-      erro = 'Não foi possível abrir o diário neste aparelho.';
+      erro = 'Não foi possível abrir o diário neste aparelho. Confira o cofre seguro ou HTTPS na web. Não desinstale o app nem limpe os dados.';
       _avisar();
     }
   });

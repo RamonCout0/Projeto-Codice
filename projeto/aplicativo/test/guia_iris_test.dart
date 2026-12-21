@@ -75,4 +75,39 @@ void main() {
     expect(find.text(missoes[1].desafio), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('proteção em paisagem com fonte ampliada e sem animações', (
+    t,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'iris.missoes.v1': <String>['7'],
+    });
+    await t.binding.setSurfaceSize(const Size(568, 320));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(
+      MaterialApp(
+        builder: (c, w) => MediaQuery(
+          data: MediaQuery.of(c).copyWith(
+            textScaler: TextScaler.linear(1.6),
+            disableAnimations: true,
+          ),
+          child: w!,
+        ),
+        home: const GuiaIris(),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (final nome in [
+      'Cópia protegida',
+      'Arquivo JSON',
+      'Apagar no aparelho',
+    ]) {
+      final botao = find.text(nome);
+      await t.ensureVisible(botao);
+      await t.pumpAndSettle();
+      await t.tap(botao);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    }
+  });
 }

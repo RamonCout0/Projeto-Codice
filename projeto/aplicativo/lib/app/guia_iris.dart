@@ -369,6 +369,35 @@ class _GuiaState extends State<GuiaIris> {
                                   ),
                               ],
                             ),
+                          if (i == 7) ...[
+                            for (final item in const [
+                              (
+                                Icons.lock_outline,
+                                'Cópia protegida',
+                                'Para restaurar, use a mesma conta e a chave guardada separadamente.',
+                              ),
+                              (
+                                Icons.file_download_outlined,
+                                'Arquivo JSON',
+                                'Qualquer pessoa com o arquivo pode ler suas notas. Escolha um local privado.',
+                              ),
+                              (
+                                Icons.delete_outline,
+                                'Apagar no aparelho',
+                                'A idade volta aos 8 anos. A cópia do servidor permanece até você excluí-la separadamente.',
+                              ),
+                            ])
+                              ExpansionTile(
+                                leading: Icon(item.$1, color: Cores.roxo),
+                                title: Text(item.$2),
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(14),
+                                    child: Text(item.$3),
+                                  ),
+                                ],
+                              ),
+                          ],
                           if (i == 8) const _Simulador(),
                           Text(
                             m.desafio,

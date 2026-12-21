@@ -55,8 +55,14 @@ const contas = new Map(
     ? Object.entries(JSON.parse(readFileSync(arquivoContas, 'utf8')))
     : [],
 );
-const salvarContas = () =>
-  writeFileSync(arquivoContas, JSON.stringify(Object.fromEntries(contas), null, 2), { mode: 0o600 });
+function gravarAtomico(arquivo, dados) {
+  const temp = arquivo + '.tmp-' + randomBytes(12).toString('hex');
+  try {
+    writeFileSync(temp, JSON.stringify(dados), { mode: 0o600, flag: 'wx', flush: true });
+    renameSync(temp, arquivo);
+  } finally { rmSync(temp, {force: true}); }
+}
+const salvarContas = () => gravarAtomico(arquivoContas, Object.fromEntries(contas));
 
 const derivar = promisify(scrypt);
 async function gerarHash(senha) {
@@ -159,7 +165,7 @@ function cabecalhosCors(req) {
   if (!origem || !(origemLocal.test(origem) || origensExtras.includes(origem))) return {};
   return {
     'Access-Control-Allow-Origin': origem,
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Authorization, Content-Type, Accept',
     'Access-Control-Max-Age': '600',
     Vary: 'Origin',
@@ -206,8 +212,10 @@ async function registrar(dados) {
     return [400, { erro: 'A senha precisa ter de 8 a 128 caracteres.' }];
   }
   if (contas.has(usuario)) return [409, { erro: 'Esse usuário já existe.' }];
-  contas.set(usuario, await gerarHash(dados.senha));
-  salvarContas();
+  const hash = await gerarHash(dados.senha);
+  if (contas.has(usuario)) return [409, { erro: 'Esse usuário já existe.' }];
+  contas.set(usuario, hash);
+  try { salvarContas(); } catch (e) { contas.delete(usuario); throw e; }
   return [201, { access_token: gerarToken(usuario) }];
 }
 
@@ -239,15 +247,22 @@ export async function atender(req, res) {
     }
     return;
   }
-  if (req.url === '/continuidade' && ['GET','PUT'].includes(req.method)) {
+  if (req.url === '/continuidade' && ['GET','PUT','DELETE'].includes(req.method)) {
     const usuario = usuarioDoToken(req.headers?.authorization);
     if (!usuario) return json(res, cors, 401, { erro: 'Entre novamente.' });
     // Um arquivo por identidade autenticada. O cliente nunca fornece um caminho.
     const arquivo = join(pastaDados, 'copia-' + Buffer.from(usuario).toString('hex') + '.json');
     try {
-      const novo = req.method === 'PUT' ? await lerCorpo(req, 4 * 1024 * 1024) : null;
+      const novo = req.method !== 'GET' ? await lerCorpo(req, 4 * 1024 * 1024) : null;
       const atual = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')) : { versao: 0 };
       if (req.method === 'GET') return json(res, cors, 200, atual);
+      if (req.method === 'DELETE') {
+        if (!atual.pacote || novo?.versao !== atual.versao)
+          return json(res, cors, 409, { erro: 'Confira a versão da cópia antes de excluir.' });
+        const removida = { versao: atual.versao + 1, removida: true };
+        gravarAtomico(arquivo, removida);
+        return json(res, cors, 200, removida);
+      }
       if (!Number.isSafeInteger(novo?.versao) || typeof novo?.pacote !== 'string' ||
           novo.pacote.length < 40 || !/^[a-zA-Z0-9+/]+={0,2}$/.test(novo.pacote) ||
           Buffer.from(novo.pacote, 'base64').toString('base64') !== novo.pacote) {
@@ -257,11 +272,7 @@ export async function atender(req, res) {
         return json(res, cors, 409, { erro: 'A cópia mudou em outro aparelho. Confira a versão antes de tentar novamente.' });
       }
       const meta = { versao: atual.versao + 1, data: new Date().toISOString() };
-      const temp = arquivo + '.tmp-' + randomBytes(12).toString('hex');
-      try {
-        writeFileSync(temp, JSON.stringify({...meta, pacote: novo.pacote}), { mode: 0o600, flag: 'wx' });
-        renameSync(temp, arquivo);
-      } finally { rmSync(temp, {force: true}); }
+      gravarAtomico(arquivo, {...meta, pacote: novo.pacote});
       return json(res, cors, 200, meta);
     } catch (e) {
       if (e instanceof CorpoInvalido) return json(res, cors, e.status, { erro: e.message });
@@ -287,13 +298,14 @@ export async function atender(req, res) {
         json(res, cors, 400, { erro });
         return;
       }
+      const anterior = conta.navi;
       conta.navi = {
         nome: dados.nome.trim(),
         elemento: dados.elemento,
         tracos: dados.tracos,
         gostos: (dados.gostos ?? '').trim(),
       };
-      salvarContas();
+      try { salvarContas(); } catch (e) { conta.navi = anterior; throw e; }
       json(res, cors, 200, { usuario, navi: conta.navi });
     } catch (erro) {
       if (res.headersSent || res.destroyed) return;

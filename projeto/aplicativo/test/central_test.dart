@@ -60,6 +60,18 @@ void main() {
 
   final agora = DateTime(2026, 12, 31, 13, 15);
   Pedido? ler(String s) => interpretar(s, agora);
+  test('meia hora, meia-noite e dois horários incompatíveis', () {
+    expect(
+      ler('me acorde às sete e meia')?.quando,
+      DateTime(2027, 1, 1, 7, 30),
+    );
+    expect(ler('me acorde à meia-noite')?.quando, DateTime(2027, 1, 1));
+    expect(
+      ler('agende almoço amanhã ao meio-dia')?.quando,
+      DateTime(2027, 1, 1, 12),
+    );
+    expect(ler('agende aula amanhã às 10h e às 11h')?.acao, 'aviso');
+  });
   test('14 atalhos com pedidos distintos', () {
     final casos = {
       'agende treino amanhã às 16h': 'agenda',
@@ -174,6 +186,40 @@ void main() {
       expect(leituras, 1);
       expect(chamadas, 2);
       expect(find.text('Sessão pausada'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'sem motor pt-BR a resposta continua na tela e o microfone não reabre',
+    (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final bus = t.binding.defaultBinaryMessenger;
+      int escutas = 0, leituras = 0;
+      bus.setMockMethodCallHandler(const MethodChannel('codice/assistente'), (
+        c,
+      ) async {
+        escutas++;
+        return 'minha agenda';
+      });
+      bus.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (
+        c,
+      ) async {
+        if (c.method == 'speak') leituras++;
+        return c.method == 'setLanguage' ? 0 : 1;
+      });
+      await t.pumpWidget(
+        MaterialApp(
+          home: SessaoVoz(idade: 14, processar: (_) async => 'Conteúdo local'),
+        ),
+      );
+      await t.tap(find.text('Iniciar conversa'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Enviar e ouvir'));
+      await t.pumpAndSettle();
+      expect(escutas, 1);
+      expect(leituras, 0);
+      expect(find.text('Sessão pausada'), findsOneWidget);
+      expect(find.byType(SelectableText), findsOneWidget);
     },
   );
 }

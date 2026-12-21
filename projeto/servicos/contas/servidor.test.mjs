@@ -165,3 +165,27 @@ test('rejeita pacotes inválidos e limita o tamanho sem alterar a cópia anterio
   assert.equal((await put('x'.repeat(4194305))).status,413);
   assert.equal((await chamar('GET','/continuidade',{token})).dados.pacote,pacote);
 });
+
+test('um cadastro simultâneo vence sem substituir a senha', async () => {
+  const resultados = await Promise.all(['senha-um','senha-dois'].map(s => registro('concorrente',s)));
+  assert.deepEqual(resultados.map(r=>r.status).sort(),[201,409]);
+  const senha = resultados[0].status===201?'senha-um':'senha-dois';
+  assert.equal((await login(senha,'concorrente')).status,200);
+});
+
+test('excluir exige versão e conta corretas e invalida gravações antigas', async () => {
+  const token=(await registro('remover-copia','senha-segura')).dados.access_token;
+  const outro=(await registro('outra-copia','senha-segura')).dados.access_token;
+  const rota='/continuidade';
+  const pacote=Buffer.alloc(64,7).toString('base64');
+  const put=versao=>chamar('PUT',rota,{token,corpo:JSON.stringify({pacote,versao})});
+  const apagar=(token,versao)=>chamar('DELETE',rota,{token,corpo:JSON.stringify({versao})});
+  assert.equal((await put(0)).status,200);
+  assert.equal((await apagar(undefined,1)).status,401);
+  assert.equal((await apagar(outro,1)).status,409);
+  assert.equal((await apagar(token,0)).status,409);
+  assert.equal((await apagar(token,1)).status,200);
+  assert.deepEqual((await chamar('GET',rota,{token})).dados,{versao:2,removida:true});
+  assert.equal((await put(0)).status,409);
+  assert.equal((await put(2)).dados.versao,3);
+});

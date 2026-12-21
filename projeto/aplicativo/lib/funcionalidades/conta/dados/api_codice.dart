@@ -209,6 +209,21 @@ class ApiCodice {
     throw const FalhaApi('A API retornou um perfil inválido.');
   }
 
+  Future<void> excluirCopia(int versao) async {
+    final token = await lerToken();
+    if (token == null || token.isEmpty) throw const SessaoExpirada();
+    final retorno = await _requisicao(
+      'DELETE',
+      '/continuidade',
+      token: token,
+      corpo: {'versao': versao},
+    );
+    if (retorno is! Map ||
+        retorno['removida'] != true ||
+        retorno['versao'] != versao + 1)
+      throw const FalhaApi('Exclusão não confirmada.');
+  }
+
   Future<Map<String, dynamic>> continuidade({
     String? pacote,
     int? versao,

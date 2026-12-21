@@ -13,7 +13,9 @@ COPY internal ./internal
 RUN --mount=type=cache,target=/root/.cache/go-build \
     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /navicity-server ./cmd/navicity-server
 
+RUN mkdir /dados
 FROM scratch
+COPY --from=compilacao --chown=65534:65534 /dados /dados
 COPY --from=compilacao /navicity-server /navicity-server
 # Usuário sem privilégios (nobody). Mesmo dentro do container, não rodar como root.
 USER 65534:65534

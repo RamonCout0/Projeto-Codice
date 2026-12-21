@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 import '../modelos/memoria.dart';
 import 'fabrica_nativa.dart' if (dart.library.js_interop) 'fabrica_web.dart';
 import 'repositorio_memorias.dart';
+import 'protecao_diario.dart';
 
 class MemoriasSqlite implements RepositorioMemorias {
   MemoriasSqlite({DatabaseFactory? fabrica, this.caminho, this.conta})
@@ -16,6 +17,7 @@ class MemoriasSqlite implements RepositorioMemorias {
   DatabaseFactory get _fabrica => _injetada ?? fabricaDoDiario;
   final String? caminho, conta;
   Future<Database>? _abertura;
+  late ProtecaoDiario _protecao;
 
   Future<Database> get _banco async {
     final tentativa = _abertura ??= _abrir();
@@ -39,75 +41,98 @@ class MemoriasSqlite implements RepositorioMemorias {
     final db = await _fabrica.openDatabase(
       arquivo,
       options: OpenDatabaseOptions(
-        version: 2,
+        version: 3,
+        onConfigure: (db) async {
+          await db.rawQuery('PRAGMA secure_delete=ON');
+        },
         onCreate: (db, _) async {
           await db.execute(
-            'CREATE TABLE memorias (id INTEGER PRIMARY KEY AUTOINCREMENT, '
-            'texto TEXT NOT NULL, etiquetas TEXT NOT NULL, criada_em INTEGER NOT NULL, busca TEXT NOT NULL)',
+            'CREATE TABLE memorias (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT NOT NULL, etiquetas TEXT NOT NULL, criada_em INTEGER NOT NULL, busca TEXT NOT NULL)',
           );
           await db.execute('CREATE TABLE migracoes (origem TEXT PRIMARY KEY)');
+          await _migrar(db);
         },
         onUpgrade: (db, anterior, _) async {
           if (anterior < 2) {
             await db.execute(
               "ALTER TABLE memorias ADD COLUMN busca TEXT NOT NULL DEFAULT ''",
             );
-            for (final linha in await db.query('memorias')) {
-              final memoria = Memoria.fromMap(linha);
-              await db.update(
-                'memorias',
-                {'busca': memoria.busca},
-                where: 'id = ?',
-                whereArgs: [memoria.id],
-              );
-            }
             await db.execute(
               'CREATE TABLE migracoes (origem TEXT PRIMARY KEY)',
             );
           }
+          await _migrar(db);
         },
       ),
     );
     try {
-      if (conta != null) return db;
-      await db.transaction((txn) async {
-        if ((await txn.query(
-          'migracoes',
-          where: 'origem = ?',
-          whereArgs: [chaveMemoriasAntigas],
-        )).isNotEmpty)
-          return;
+      _protecao = await ProtecaoDiario.abrir(conta, novo: false);
+      final controle = (await db.query('protecao')).single['teste'] as String;
+      if (await _protecao.ler(controle, 'controle') != 'diario-v3')
+        throw StateError('Diário incompatível.');
+      if (conta == null) {
         final prefs = await SharedPreferences.getInstance();
-        final antigas = lerMemoriasAntigas(
-          prefs.getString(chaveMemoriasAntigas),
-        );
-        if (antigas.isNotEmpty) {
-          // Duas instalações anteriores podiam conter a mesma lembrança.
-          final existentes = <String, int>{};
-          for (final linha in await txn.query('memorias')) {
-            existentes.update(
-              _assinatura(Memoria.fromMap(linha)),
-              (n) => n + 1,
-              ifAbsent: () => 1,
-            );
-          }
-          for (final memoria in antigas.reversed) {
-            final chave = _assinatura(memoria);
-            final repeticoes = existentes[chave] ?? 0;
-            if (repeticoes > 0) {
-              existentes[chave] = repeticoes - 1;
-            } else {
-              await txn.insert('memorias', memoria.toMap()..remove('id'));
+        await db.transaction((txn) async {
+          final feito = await txn.query(
+            'migracoes',
+            where: 'origem = ?',
+            whereArgs: [chaveMemoriasAntigas],
+          );
+          if (feito.isNotEmpty) return;
+          final antigas = lerMemoriasAntigas(
+            prefs.getString(chaveMemoriasAntigas),
+          );
+          if (antigas.isNotEmpty) {
+            final existentes = <String, int>{};
+            for (final linha in await txn.query('memorias')) {
+              existentes.update(
+                _assinatura(await _protecao.abrirRegistro(linha)),
+                (n) => n + 1,
+                ifAbsent: () => 1,
+              );
+            }
+            for (final m in antigas.reversed) {
+              final chave = _assinatura(m);
+              final n = existentes[chave] ?? 0;
+              if (n > 0) {
+                existentes[chave] = n - 1;
+              } else {
+                await txn.insert('memorias', await _protecao.gravar(m));
+              }
             }
           }
-        }
-        await txn.insert('migracoes', {'origem': chaveMemoriasAntigas});
-      });
+          await txn.insert('migracoes', {'origem': chaveMemoriasAntigas});
+        });
+        if (prefs.containsKey(chaveMemoriasAntigas))
+          await prefs.remove(chaveMemoriasAntigas);
+      }
       return db;
     } catch (_) {
       await db.close();
       rethrow;
     }
+  }
+
+  // onCreate e onUpgrade já executam dentro de uma transação do sqflite.
+  Future<void> _migrar(Database db) async {
+    final protecao = await ProtecaoDiario.abrir(conta, novo: true);
+    await db.execute('CREATE TABLE protecao (teste TEXT NOT NULL)');
+    await db.insert('protecao', {
+      'teste': await protecao.selar('diario-v3', 'controle'),
+    });
+    for (final linha in await db.query('memorias')) {
+      final m = Memoria.fromMap(linha);
+      await db.update(
+        'memorias',
+        await protecao.gravar(m),
+        where: 'id = ?',
+        whereArgs: [m.id],
+      );
+    }
+  }
+
+  Future<void> limpar() async {
+    await (await _banco).delete('memorias');
   }
 
   String _assinatura(Memoria m) => jsonEncode([
@@ -119,25 +144,32 @@ class MemoriasSqlite implements RepositorioMemorias {
   @override
   Future<List<Memoria>> listar({String busca = ''}) async {
     final termo = busca.trim().toLowerCase();
-    final linhas = await (await _banco).query(
-      'memorias',
-      where: termo.isEmpty ? null : 'instr(busca, ?) > 0',
-      whereArgs: termo.isEmpty ? null : [termo],
-      orderBy: 'criada_em DESC, id DESC',
-    );
-    return linhas.map(Memoria.fromMap).toList();
+    final linhas = await (await _banco).query('memorias');
+    final lista = <Memoria>[];
+    for (final linha in linhas) {
+      final m = await _protecao.abrirRegistro(linha);
+      if (m.busca.contains(termo)) lista.add(m);
+    }
+    lista.sort((a, b) {
+      final d = b.quando.compareTo(a.quando);
+      return d == 0 ? b.id!.compareTo(a.id!) : d;
+    });
+    return lista;
   }
 
   @override
-  Future<Memoria> inserir(Memoria memoria) async => memoria.comId(
-    await (await _banco).insert('memorias', memoria.toMap()..remove('id')),
-  );
+  Future<Memoria> inserir(Memoria memoria) async {
+    final db = await _banco;
+    return memoria.comId(
+      await db.insert('memorias', await _protecao.gravar(memoria)),
+    );
+  }
 
   @override
   Future<void> atualizar(Memoria memoria) async {
     final n = await (await _banco).update(
       'memorias',
-      memoria.toMap()..remove('id'),
+      await _protecao.gravar(memoria),
       where: 'id = ?',
       whereArgs: [memoria.id],
     );
@@ -157,7 +189,7 @@ class MemoriasSqlite implements RepositorioMemorias {
       }
       final lote = txn.batch();
       for (final item in registros.reversed) {
-        lote.insert('memorias', item.toMap()..remove('id'));
+        lote.insert('memorias', await _protecao.gravar(item));
       }
       await lote.commit(noResult: true);
     });

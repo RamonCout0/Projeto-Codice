@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:codice_app/funcionalidades/navicity/estado/cidade_navi.dart';
 import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
 import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
@@ -9,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUp(()=>FlutterSecureStorage.setMockInitialValues({}));
   late MemoriasSqlite repositorio;
   setUp(() {
     SharedPreferences.setMockInitialValues({});

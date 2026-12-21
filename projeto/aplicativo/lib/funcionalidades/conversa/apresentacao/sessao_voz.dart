@@ -32,7 +32,7 @@ class _SessaoVozState extends State<SessaoVoz> with WidgetsBindingObserver {
   void dispose() {
     ciclo++;
     WidgetsBinding.instance.removeObserver(this);
-    if (fase == _Fase.falando) voz.stop();
+    if (fase == _Fase.falando) interromper();
     texto.dispose();
     super.dispose();
   }
@@ -44,9 +44,17 @@ class _SessaoVozState extends State<SessaoVoz> with WidgetsBindingObserver {
     if (state != AppLifecycleState.resumed && fase == _Fase.pensando) ciclo++;
   }
 
+  Future<void> interromper() async {
+    try {
+      await voz.stop();
+    } catch (_) {
+      /* Um motor indisponível não deve reativar a escuta. */
+    }
+  }
+
   void pausar() {
     ciclo++;
-    if (fase == _Fase.falando) voz.stop();
+    if (fase == _Fase.falando) interromper();
     setState(() => fase = texto.text.isEmpty ? _Fase.pausada : _Fase.revisao);
   }
 
@@ -81,7 +89,15 @@ class _SessaoVozState extends State<SessaoVoz> with WidgetsBindingObserver {
     try {
       final r = await widget.processar(pedido);
       if (!mounted) return;
-      if (r == null || r.isEmpty || !ativo(id)) {
+      if (!ativo(id)) {
+        if (r != null && r.isNotEmpty) {
+          resposta = r;
+          texto.clear();
+        }
+        pausar();
+        return;
+      }
+      if (r == null || r.isEmpty) {
         if (r != null) resposta = r;
         setState(() => fase = _Fase.revisao);
         return;
@@ -92,11 +108,12 @@ class _SessaoVozState extends State<SessaoVoz> with WidgetsBindingObserver {
         fase = _Fase.falando;
       });
       await voz.awaitSpeakCompletion(true);
-      await voz.setLanguage('pt-BR');
+      if (await voz.setLanguage('pt-BR') != 1)
+        throw StateError('Voz indisponível');
       await voz.setPitch(1.18 - (widget.idade - 8) * .026);
       await voz.setSpeechRate(.44 + (widget.idade - 8) * .006);
       if (!ativo(id)) return;
-      final ok = await voz.speak(r);
+      final ok = await voz.speak(r).timeout(const Duration(minutes: 3));
       if (!ativo(id)) return;
       if (ok == 1 &&
           ModalRoute.of(context)?.isCurrent == true &&
@@ -107,6 +124,10 @@ class _SessaoVozState extends State<SessaoVoz> with WidgetsBindingObserver {
         pausar();
       }
     } catch (_) {
+      if (mounted && fase == _Fase.pensando && !ativo(id)) {
+        pausar();
+        return;
+      }
       if (ativo(id)) {
         pausar();
         ScaffoldMessenger.of(context).showSnackBar(

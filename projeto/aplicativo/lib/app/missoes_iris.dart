@@ -98,11 +98,11 @@ const missoes = [
   Missao(
     'A chave do Códice',
     'MENU → PRIVACIDADE E CONTA',
-    'No Android 11 ou superior, ative Bloquear ao sair do app. O sistema pode aceitar digital, rosto compatível ou credencial do aparelho. Para trocar de celular, entre na conta e envie uma cópia protegida.',
+    'No Android 11 ou superior, ative Bloquear ao sair do app. O sistema pode aceitar digital, rosto compatível ou credencial do aparelho. Para trocar de celular, salve uma cópia protegida. O JSON de exportação é legível e serve para consulta.',
     'O que guardar separadamente antes da troca?',
     ['Só o nome de usuário', 'A chave de recuperação'],
     1,
-    'No novo celular, entre na mesma conta e restaure com a chave antes de escrever no Diário vazio. A cópia é manual e não inclui o chat temporário.',
+    'No novo celular, entre na mesma conta e restaure com a chave antes de escrever no Diário vazio. A cópia é manual. Apagar o Diário no celular preserva a cópia do servidor.',
     Destino.privacidade,
   ),
   Missao(

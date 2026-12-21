@@ -27,6 +27,7 @@ const maxFatosGuardados = 50_000
 var ErroChaveJaRegistrada = errors.New("esta chave já tem um NAVI na cidade")
 
 type Cidade struct {
+	arquivo   string
 	presencas map[sim.NaviID]presenca
 	sim       *sim.Sim
 	escala    float64
@@ -51,6 +52,9 @@ func Nova(s *sim.Sim, escala float64) *Cidade {
 // Rodar é o laço da cidade: relógio real → simulação, e atende a API. Volta
 // quando o ctx é cancelado.
 func (c *Cidade) Rodar(ctx context.Context, inicio time.Time) {
+	base := c.sim.Agora()
+	salvar := time.NewTicker(30 * time.Second)
+	defer salvar.Stop()
 	batida := time.NewTicker(time.Second)
 	defer batida.Stop()
 	for {
@@ -59,10 +63,14 @@ func (c *Cidade) Rodar(ctx context.Context, inicio time.Time) {
 			return
 		case fn := <-c.cmds:
 			fn()
+		case <-salvar.C:
+			if err := c.Salvar(); err != nil {
+				fmt.Println("falha ao salvar a cidade:", err)
+			}
 		case agora := <-batida.C:
 			// Alvo medido desde o INÍCIO (não somando 1 s por batida): se uma
 			// batida atrasar, o relógio simulado não fica para trás.
-			alvo := sim.Instante(agora.Sub(inicio).Seconds() * c.escala)
+			alvo := base + sim.Instante(agora.Sub(inicio).Seconds()*c.escala)
 			for _, f := range c.sim.Avancar(alvo) {
 				c.guardar(f)
 				if f.Importancia > sim.Trivial {

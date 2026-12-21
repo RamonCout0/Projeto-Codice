@@ -8,7 +8,7 @@ Aaron Guerra Goldberg e Ramon Couto Santo
 
 ## O que foi adicionado
 
-Na branch `main_atualizada`, o cliente fica em `lib/funcionalidades/conta/dados/api_codice.dart` e a tela em `lib/funcionalidades/conta/apresentacao/sessao_segura_tela.dart` (rota `/sessao`). Na tela inicial, **criar meu NAVI** abre o cadastro e **já tenho um códice** abre o login. Os dois têm **entrar sem conta**, para usar o restante do app sem a API. A lista de NAVIs consultada é fictícia.
+No aplicativo, o cliente fica em `lib/funcionalidades/conta/dados/api_codice.dart` e a tela em `lib/funcionalidades/conta/apresentacao/sessao_segura_tela.dart` (rota `/sessao`). Na tela inicial, **criar meu NAVI** abre o cadastro e **já tenho um códice** abre o login. Os dois têm **entrar sem conta**, para usar o restante do app sem a API. A lista de NAVIs consultada é fictícia.
 
 1. A pessoa cria a conta no próprio app: a tela envia usuário e senha em JSON para `POST /auth/registro`. A API guarda só o hash da senha e já devolve um JWT.
 2. Nas próximas vezes, a tela envia usuário e senha para `POST /auth/login`. A API confere os dados e devolve o JWT em `access_token`.
@@ -84,7 +84,7 @@ flutter run -d emulator-5554
 
 ## Como rodar a API no GitHub Codespaces
 
-Para acessar de um celular de verdade, a API precisa de um endereço HTTPS. Abra um Codespace na branch `main_atualizada` e rode `node projeto/servicos/contas/servidor.mjs` no terminal.
+Para acessar de um celular de verdade, a API precisa de um endereço HTTPS. Abra um Codespace na branch `main` e rode `node projeto/servicos/contas/servidor.mjs` no terminal.
 
 Na aba **Ports**, adicione a porta **8080**. Deixe o protocolo da porta como **HTTP**, pois é assim que o proxy conversa com o Node local. Para que o celular acesse a API sem uma sessão do navegador no GitHub, marque a porta como **Public** e copie o endereço externo **HTTPS**. Use apenas contas de teste e os dados fictícios. Ao terminar, torne a porta privada ou pare o Codespace.
 

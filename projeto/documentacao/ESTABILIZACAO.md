@@ -2,7 +2,7 @@
 
 [Guia do usuário](../../.github/README.md) · [Arquitetura](arquitetura-e-referencias.md) · [Pendências](ROTEIRO.md)
 
-Este marco identifica o encerramento da rodada de estabilização na `main_atualizada`. A versão do pacote Flutter permanece `1.0.0+1`. O marco é documental, sem publicação em loja ou distribuição de uma versão de produção.
+Este marco identifica o encerramento da rodada de estabilização, hoje na `main`. A versão do pacote Flutter permanece `1.0.0+1`. O marco é documental, sem publicação em loja ou distribuição de uma versão de produção.
 
 ## Antes de atualizar uma instalação com dados
 

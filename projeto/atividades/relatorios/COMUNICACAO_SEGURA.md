@@ -34,7 +34,7 @@ O pacote `Encrypt` ficou de fora porque o HTTPS já protege o caminho até o ser
 
 ## Como rodar a API no GitHub Codespaces
 
-Abra um Codespace na branch `Atividades` e rode no terminal Bash usando Node 20 ou superior.
+Abra um Codespace na branch `main`, entre em `projeto/atividades` e rode no terminal Bash usando Node 20 ou superior.
 
 ```bash
 read -rsp "Senha de teste para o usuário aluno: " CODICE_SENHA

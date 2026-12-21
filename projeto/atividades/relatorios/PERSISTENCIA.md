@@ -50,4 +50,4 @@ Troque `emulator-5554` pelo ID listado no seu PC. A demo roda localmente, sem AP
 
 ## Entrega
 
-Envie o [link da branch Atividades](https://github.com/RamonCout0/Projeto-Codice/tree/Atividades) no Moodle. A atividade aceita o link do repositório como formato de entrega.
+Envie o [link da pasta das atividades](https://github.com/RamonCout0/Projeto-Codice/tree/main/projeto/atividades) no Moodle. A atividade aceita o link do repositório como formato de entrega.

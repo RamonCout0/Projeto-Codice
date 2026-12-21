@@ -159,6 +159,8 @@ Com duas memórias confirmadas, abra **Revisitar memórias**, ative **Agitar par
 
 ## Origem da consolidação
 
+As branches abaixo foram reunidas e depois removidas. Os commits continuam no histórico da `main`.
+
 | Branch | Ponto integrado | Contribuição |
 | --- | --- | --- |
 | `main` | `6b7908b` | Fundação do app, identidade visual inicial e navegação. |

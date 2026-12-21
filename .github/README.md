@@ -10,7 +10,7 @@ A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos s�
 
 [Trocar de celular](#levar-sua-navi-para-outro-aparelho) · [Pedidos](#pedidos-em-português) · [Atalhos](#atalhos-do-android) · [Ver as telas](#por-dentro-do-códice) · [Experimentar no Windows](#como-experimentar-no-windows) · [Serviços](#como-ligar-os-serviços-no-powershell) · [Responsabilidades](#responsabilidades) · [Testes](#testes-e-manutenção)
 
-> **[Roteiro do Códice • escopos 1 e 2](../projeto/documentacao/ROTEIRO.md)** reúne a visão original, as entregas em aberto, as decisões de produto e as sugestões da equipe. Esta página descreve a versão atual da branch `main_atualizada`, em desenvolvimento para Android e web.
+> **[Roteiro do Códice • escopos 1 e 2](../projeto/documentacao/ROTEIRO.md)** reúne a visão original, as entregas em aberto, as decisões de produto e as sugestões da equipe. Esta página descreve a versão atual da branch `main`, em desenvolvimento para Android e web.
 
 ## Primeiros cinco minutos
 
@@ -298,7 +298,7 @@ O painel **Sensores ao vivo** usa leituras temporárias. Ele desliga ao pausar o
 Instale o Flutter e o Android Studio com o Android SDK. A compilação foi verificada com Flutter 3.50.2, Dart 3.14.2 e JDK 21. O guia técnico lista os componentes usados no Android. Inicie um emulador pelo **Device Manager** ou conecte um Android com depuração USB. No PowerShell, execute o bloco a partir da pasta em que deseja baixar o projeto.
 
 ```powershell
-git clone --branch main_atualizada https://github.com/RamonCout0/Projeto-Codice.git
+git clone https://github.com/RamonCout0/Projeto-Codice.git
 Set-Location Projeto-Codice/projeto/aplicativo
 flutter doctor
 flutter pub get
@@ -306,7 +306,7 @@ flutter devices
 flutter run
 ```
 
-Quem já clonou o repositório pode executar `git fetch origin` e `git switch main_atualizada` antes de entrar em `projeto/aplicativo`. No Android Studio, abra essa pasta, que contém o `pubspec.yaml`. Para usar o navegador no PC, execute `flutter run -d chrome --web-port 8090`. Mantenha a mesma porta para reabrir o mesmo diário web.
+Quem já clonou o repositório pode executar `git switch main` e `git pull` antes de entrar em `projeto/aplicativo`. No Android Studio, abra essa pasta, que contém o `pubspec.yaml`. Para usar o navegador no PC, execute `flutter run -d chrome --web-port 8090`. Mantenha a mesma porta para reabrir o mesmo diário web.
 
 Na tela de abertura, toque em **já tenho um códice** e depois em **entrar sem conta**. O Diário funciona localmente. Conta, conversa com IA e simulação da cidade têm serviços próprios, descritos abaixo.
 
@@ -393,7 +393,7 @@ O código está organizado pelo que cada parte faz. Para corrigir uma tela, come
 
 ### Onde fica cada parte
 
-Esta é a **`main_atualizada`**, a base de desenvolvimento do TCC. Ela reúne o histórico de `main`, `Atividades`, `dev`, `remake-visual` e `servidor-navicity`. O app que a equipe desenvolve fica em [projeto/aplicativo](../projeto/aplicativo).
+A **`main`** reúne o aplicativo e o que aprendemos em Mobile. A **`servidor-navicity`** é a branch do servidor, a ser desenvolvido no TCC. O app que a equipe desenvolve fica em [projeto/aplicativo](../projeto/aplicativo).
 
 | Pasta | Responsabilidade |
 | --- | --- |

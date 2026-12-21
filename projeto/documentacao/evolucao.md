@@ -25,6 +25,10 @@ NAVI que conversa, reage e aparece como uma personagem de verdade.
 
 O [roteiro](ROTEIRO.md) acompanha o que falta, incluindo ajuda contextual nas telas, sincronização opcional e validação em aparelhos físicos.
 
+## Estabilização
+
+O [marco v0.1.0](ESTABILIZACAO.md) registra a proteção do Diário, a separação entre exclusão local e remota, a recuperação da cidade, os ajustes de horários e as verificações antes de uma distribuição.
+
 ## Resumo
 
 | Recurso | O que faz | Onde está |

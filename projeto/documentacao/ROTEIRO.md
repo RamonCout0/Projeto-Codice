@@ -66,11 +66,11 @@ A NAVI começa a formar opiniões próprias. Pode gostar do mesmo esporte que vo
 
 ### 5. A vida secreta da NAVICity
 
-**Caderno da personagem • parcial.** O app já narra eventos em primeira pessoa, com hora simulada, origem e reflexão por regras. Falta preservar o histórico após reinícios do servidor, permitir exclusão seletiva e construir relatos que relacionem vários episódios. Validar a recuperação em outro aparelho e a separação por conta antes de oferecer continuidade do caderno.
+**Caderno da personagem • parcial.** O app já narra eventos em primeira pessoa, com hora simulada, origem e reflexão por regras. A cidade já retoma a última gravação do servidor. Falta permitir exclusão seletiva e construir relatos que relacionem vários episódios. Validar a recuperação em outro aparelho e a separação por conta antes de oferecer continuidade do caderno.
 
 **Cena de referência.** Você volta à noite e encontra um relato da sua NAVI. Ela conheceu Luna na biblioteca, discutiu na praça e quer ouvir sua opinião. O usuário acompanha o que a personagem decidiu contar e pode orientá-la.
 
-- **Sociedade persistente • parcial.** O servidor Go simula rotinas enquanto está ativo. Persistir personagens, lugares, relógio, decisões, amizades e fatos em banco com migrações e recuperação. Reiniciar sem perder a cidade e sem duplicar eventos já recebidos.
+- **Sociedade persistente • parcial.** O servidor mantém o estado em arquivo, com gravação periódica e ao encerrar. Falta validar recuperação após falhas de disco, migração entre versões do mapa, carga elevada e operação com múltiplas instâncias.
 - **Relatório de retorno • parcial.** A lista atual reúne fatos recentes. Registrar o último acesso, separar novidades, gerar relato em primeira pessoa, ilustrar momentos com recursos autorizados e permitir rever o que foi lido. Verificar ausência curta, longa e sem novidades.
 - **Mundo reservado • decisão.** O original previa acesso exclusivo dos NAVIs. Hoje a pessoa vê lugares e relatos. Definir a separação entre o mapa humano e a sociedade virtual. Preservar o mistério das conversas e impedir controle direto de ações privadas.
 - **Rotinas e vida coletiva • parcial.** Expandir deslocamentos, encontros e recusas com brincadeiras, estudo, hobbies, descanso, passeios, discussões, reconciliação e grupos. Amigos próximos podem combinar reencontros. Impedir que uma rotina interrompida deixe personagens presas.
@@ -102,9 +102,9 @@ A NAVI começa a formar opiniões próprias. Pode gostar do mesmo esporte que vo
 
 | Prioridade e área | Próxima entrega | Evidência de conclusão |
 | --- | --- | --- |
-| P0 • conta e troca de aparelho | Evoluir a cópia manual para sincronização opcional com histórico de versões, recuperação de chave planejada, exclusão remota, revogação de aparelhos e resolução de conflitos. Guardar a sociedade no servidor. | Recuperar o mesmo perfil e os dados autorizados após reinstalação e reinício dos servidores. Nenhum texto é perdido ao editar em dois celulares sem rede. |
+| P0 • conta e troca de aparelho | Evoluir a cópia manual para sincronização opcional com histórico de versões, recuperação de chave planejada, revogação de aparelhos e resolução de conflitos. Validar a recuperação da cidade em outro servidor. | Recuperar o mesmo perfil e os dados autorizados após reinstalação e reinício dos servidores. Nenhum texto é perdido ao editar em dois celulares sem rede. |
 | P0 • histórico | Permitir salvar conversas por escolha explícita, com exclusão, prazo de retenção e exportação. Avaliar transferência separada de fotos, anexos, preferências e aparência. | A pessoa escolhe o que migra. Segredos de sessão, biometria e locais privados ficam fora por padrão. |
-| P0 • privacidade | Ampliar o painel de atalhos para distinguir consultar, sugerir, executar, automatizar, memorizar e influenciar personalidade. Adicionar registro de ações, bloqueio de áreas sensíveis e criptografia local. | Revogar acesso interrompe tarefas ativas. Uma nota comum continua fora do aprendizado. Validar bloqueio após falha, cancelamento, troca de conta e perda do aparelho. |
+| P0 • privacidade | Ampliar o painel de atalhos para distinguir consultar, sugerir, executar, automatizar, memorizar e influenciar personalidade. Os registros do Diário já são cifrados. Avaliar proteção dos metadados, registro de ações e bloqueio de áreas sensíveis. | Revogar acesso interrompe tarefas ativas. Uma nota comum continua fora do aprendizado. Validar bloqueio após falha, cancelamento, troca de conta e perda do aparelho. |
 | P1 • agenda | Consultar horários e conflitos mediante autorização. Integrar tarefas, aniversários selecionados, notas, alarmes e listas. | Um pedido por voz gera prévia da data, fuso, recorrência e destino. A pessoa pode cancelar ou desfazer. |
 | P1 • rotina | Oferecer rotinas editáveis de manhã, estudo, esporte, direção e descanso. O temporizador de foco atual é um ponto de partida. | A prévia lista cada ação, aplicativo e permissão. Uma falha parcial permite continuar ou cancelar sem repetir ações concluídas. |
 | P1 • lembranças multimídia | Associar fotos escolhidas, vídeos, áudio, PDFs e arquivos. Receber conteúdo pelo menu Compartilhar do sistema, extrair texto por OCR e sugerir etiquetas. | A pessoa escolhe cada arquivo e revisa o resultado. Remover um anexo não apaga o original. |
@@ -152,6 +152,8 @@ Estas sugestões podem ser avaliadas depois das funcionalidades centrais.
 6. **Dois recortes de TCC.** Um estudo pode avaliar memória, fala e coerência da personalidade. Outro pode estudar encontros anônimos, simulação distribuída e continuidade da cidade. A divisão entre autores permanece aberta.
 
 ## Validação antes de publicar
+
+O [marco de estabilização](ESTABILIZACAO.md) registra os testes executados. A tabela abaixo mantém os critérios para publicação.
 
 | Prioridade | Responsabilidade | Evidência esperada |
 | --- | --- | --- |

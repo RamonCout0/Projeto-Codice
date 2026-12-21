@@ -1,5 +1,7 @@
 # Projeto Códice
 
+[Estabilização da versão atual](../projeto/documentacao/ESTABILIZACAO.md) · [Testes pendentes](../projeto/documentacao/ROTEIRO.md#validação-antes-de-publicar)
+
 **NAVI • Nuvem Assistencial de Virtualização Interativa**
 
 A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos sábados, precisa que você conte. Essa diferença guia o Códice, um diário pessoal em Flutter com uma companheira digital que cresce dos 8 aos 18 anos e participa de uma cidade simulada.
@@ -49,7 +51,17 @@ No Android 11 ou superior, ative **Bloquear ao sair do app** e confirme no siste
 
 - O Códice recebe o resultado da autenticação. O aplicativo não cria um cadastro próprio de digitais ou rostos.
 - A proteção vale para o aplicativo neste aparelho. Outras pessoas com credenciais de desbloqueio cadastradas também podem abri-lo. A preferência não é transferida ao trocar de celular.
-- A tela é ocultada ao passar para segundo plano. O Android recebe a opção de proteção contra captura enquanto o bloqueio está habilitado. O banco SQLite local continua convencional.
+- A tela é ocultada ao passar para segundo plano. O Android recebe a opção de proteção contra captura enquanto o bloqueio está habilitado. O conteúdo dos registros também é cifrado no SQLite.
+
+### Exportar e apagar registros
+
+Em **Menu → Privacidade e conta → Seus registros**, escolha a operação pelo destino dos dados. A missão 8 do guia explica cada opção sem tocar no seu Diário.
+
+| Controle | Consequência |
+| --- | --- |
+| Exportar Diário em JSON | Gera um arquivo legível com textos, datas e etiquetas, inclusive notas privadas. Proteja o destino. Para trocar de aparelho use a cópia protegida. |
+| Apagar Diário local | Após confirmação, remove os registros do espaço atual. A NAVI volta aos 8 anos. O perfil, a conversa, outros Diários e a cópia no servidor permanecem. |
+| Excluir cópia do servidor | Exige sessão e confirmação da versão atual. Remove o pacote da conta e preserva o Diário do aparelho. Se outra pessoa ou aparelho atualizar a cópia durante a confirmação, o servidor recusa a exclusão. |
 
 ### Levar sua NAVI para outro aparelho
 
@@ -66,7 +78,7 @@ No Android 11 ou superior, ative **Bloquear ao sair do app** e confirme no siste
 | --- | --- |
 | Nome, elemento, traços e gostos da NAVI | O login consulta o perfil gravado na conta. |
 | Diário, notas locais, etiquetas e datas | A cópia inclui os registros, inclusive os que não foram ensinados à IA. A idade é recalculada. |
-| Apelidos e identidade de assinatura da cidade | Incluídos quando disponíveis. Para retomar o mesmo personagem social, use o mesmo servidor da NAVICity. A simulação em memória precisa ainda existir. |
+| Apelidos e identidade de assinatura da cidade | Incluídos quando disponíveis. Para retomar o mesmo personagem social, use o mesmo servidor da NAVICity. O servidor precisa conservar os dados da cidade. |
 | Conversas temporárias, configurações do aparelho, GPS, login, dados biométricos e modelos 3D | Ficam fora da cópia. O histórico da sociedade também não é arquivado nesse pacote. |
 
 ### Atalhos do Android
@@ -94,7 +106,7 @@ Na aba **Conversa**, escreva ou dite uma frase. Para praticar primeiro, abra **G
 | Experimente dizer ou escrever | O que acontece |
 | --- | --- |
 | “NAVI, amanhã tenho prova de matemática às 14:30” | Mostra título e data local. Ao confirmar, abre o calendário com duração inicial de uma hora. Revise e salve no calendário. |
-| “Me acorde às sete” | Propõe a próxima ocorrência no relógio. Se o dia solicitado não coincidir, sugere usar o calendário. |
+| “Me acorde às sete e meia” | Propõe a próxima ocorrência no relógio. Se o dia solicitado não coincidir, sugere usar o calendário. |
 | “Timer de 10 minutos” ou “modo foco” | Prepara 10 ou 25 minutos. “Estou muito cansado hoje” oferece uma pausa de cinco minutos. |
 | “Como chegar em Natal?” ou “abrir https://example.org” | Oferece abrir o mapa ou um endereço HTTPS. |
 | “Escolher contato” ou “ligar para (84) 99999-9999” | Abre o seletor de telefone ou o discador. Confira o número antes de ligar. |
@@ -164,7 +176,7 @@ Na **Home**, role até **Vida da NAVI**. A primeira aba explica como as históri
 - **Expressão.** O último episódio narrado pode indicar curiosidade, alegria, surpresa, carinho ou reflexão. Antes dos episódios, o painel usa os dias compartilhados. A expressão é simulada e alguns estados usam a mesma arte.
 - **Caderno da personagem.** A partir dos 14 anos, o aplicativo transforma acontecimentos disponíveis na cidade em páginas com horário da simulação, reflexão e número do evento. Duas ou mais conversas com aumento de afinidade no mesmo local podem gerar uma preferência. O local com mais conversas positivas ganha destaque. Isso orienta a conversa e não controla a movimentação no servidor.
 
-O caderno é reconstruído com os eventos disponíveis. Reiniciar a simulação pode remover essas histórias. A cópia protegida do Diário pessoal não guarda páginas da cidade. Ler um relato ou ganhar afinidade não aumenta a idade.
+O caderno é reconstruído com os eventos disponíveis. Perder a pasta da cidade ou ultrapassar a retenção pode remover histórias. A cópia protegida do Diário pessoal não guarda páginas da cidade. Ler um relato ou ganhar afinidade não aumenta a idade.
 
 ### As expressões da NAVI
 
@@ -206,7 +218,7 @@ O **Lembrete do Diário** programa um aviso diário de escrita no Android. Os co
 
 Enquanto o processo Go está ativo, a simulação avança mesmo com o aplicativo fechado. As NAVIs podem sair de uma área, chegar a outra, iniciar ou recusar uma conversa. O servidor considera a personalidade de cada uma. Duas NAVIs podem sair do mesmo encontro com impressões diferentes.
 
-Ao retornar, o app consulta os fatos da sua personagem. Um marcador chamado `cursor` indica de onde continuar a leitura. A Home resume a novidade e o detalhe do encontro reúne o histórico. O apelido escolhido fica no aparelho. Reiniciar o servidor reinicia a simulação em memória.
+Ao retornar, o app consulta os fatos da sua personagem. Um marcador chamado `cursor` indica de onde continuar a leitura. A Home resume a novidade e o detalhe do encontro reúne o histórico. O apelido escolhido fica no aparelho. O servidor grava a cidade a cada 30 segundos e ao encerrar normalmente. O relógio fica pausado enquanto o servidor está desligado.
 
 ```mermaid
 sequenceDiagram
@@ -314,6 +326,7 @@ node projeto/servicos/contas/servidor.mjs
 ```powershell
 Set-Location projeto/servicos/navicity
 $env:NAVICITY_ENDERECO = "127.0.0.1:8080"
+$env:NAVICITY_DADOS = Join-Path $PWD "dados"
 go run ./cmd/navicity-server
 ```
 
@@ -351,10 +364,10 @@ O comando `adb` faz parte do Android SDK Platform Tools. Para a conversa, inicie
 
 ## Dados e limites
 
-- O arquivo **codice_memorias.db** usa o esquema v2. A tabela **memorias** guarda identificador, texto, etiquetas, data de criação e texto normalizado para busca. A tabela **migracoes** registra a importação do formato antigo. No Android o banco usa o SQLite da plataforma. Na web usa SQLite WebAssembly, com persistência em IndexedDB por origem.
+- O Diário usa SQLite v3. Cada registro guarda conteúdo, etiquetas e datas cifrados com AES-GCM. A busca filtra os registros após a abertura no aplicativo. Os identificadores e a estrutura do banco continuam visíveis.
 - Cada conta tem um Diário local por endereço de API e usuário. O modo sem conta conserva o Diário compartilhado de versões anteriores. Quem utiliza a conversa permite que o app envie as lembranças selecionadas e o contexto da conversa ao endereço do Ollama configurado. Mesmo ao desmarcar uma lembrança, uma resposta que já a mencionou pode continuar no histórico. Limpe a conversa antes de retomar um assunto privado. A NAVICity recebe os dados usados na simulação e na identificação da personagem.
-- O banco do Diário usa SQLite convencional. As credenciais têm um mecanismo próprio. No Android o app usa armazenamento seguro da plataforma. Na web, em contexto seguro, ele migra as antigas entradas locais para o cofre. Uma página HTTP comum mantém os novos segredos durante a sessão da aba.
-- O servidor da cidade mantém a simulação em memória. Ao reiniciar o serviço, a simulação recomeça. As memórias do Diário continuam no cliente.
+- A chave local fica no cofre da plataforma. Na web, use HTTPS ou localhost. Sem cofre persistente, o Diário não abre. Antes de atualizar, siga as [orientações de migração](../projeto/documentacao/ESTABILIZACAO.md).
+- A NAVICity usa a pasta de dados do servidor. Uma interrupção abrupta pode perder as alterações posteriores à última gravação bem-sucedida. A cidade mantém uma janela de eventos recentes.
 - Modelos VRM e animações de terceiros são importados pela equipe conforme suas licenças. [Orientações sobre os modelos](../projeto/aplicativo/assets/navi_local/LEIA-ME.md)
 
 ## Responsabilidades
@@ -430,7 +443,7 @@ flowchart TD
 | Componente | Contrato principal | Quando é necessário |
 | --- | --- | --- |
 | [Contas](../projeto/servicos/contas/servidor.mjs) | `POST /auth/registro`, `POST /auth/login`, `GET /perfil` e `PUT /perfil` | Cadastro, autenticação JWT e perfil da conta. A API deriva o hash da senha com scrypt e sal aleatório. |
-| [Continuidade](../projeto/servicos/contas/README.md) | `GET /continuidade` e `PUT /continuidade` | Recuperar ou atualizar a cópia cifrada da conta. A chave é guardada pela pessoa. |
+| [Continuidade](../projeto/servicos/contas/README.md) | `GET`, `PUT` e `DELETE /continuidade` | Recuperar, atualizar ou excluir a cópia cifrada da conta. A chave é guardada pela pessoa. |
 | [Cliente da cidade](../projeto/aplicativo/lib/funcionalidades/navicity/dados/api_navicity.dart) | `POST /navis`, `GET /cidade`, `GET /fatos?desde=N` | Identidade da NAVI e histórico com assinatura Ed25519. O servidor verifica o horário da requisição. |
 | [API de encontros](../projeto/servicos/navicity/internal/api/api.go) | `POST /encontros/{par}/{lado}` | Duas confirmações assinadas vinculam a interação presencial à simulação. |
 | [Administração](../projeto/servicos/navicity/README.md) | `GET /saude` e `GET/PUT /gm/iris` | Saúde pública do serviço. A configuração da Iris exige um token separado. |

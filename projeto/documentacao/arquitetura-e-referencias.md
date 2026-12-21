@@ -14,7 +14,7 @@ A referência da equipe foi *Desenvolvimento para Dispositivos Móveis com Flutt
 | 283–316 | Estado local e global | Rascunho, foco e campo de busca vivem na tela. Provider e `ChangeNotifier` mantêm o estado compartilhado entre Diário, Home e conversa. Os exemplos com BLoC e MobX serviram de comparação para manter uma única estratégia global. |
 | 317–350 | HTTP, JSON, Futures, serviços e separação MVC/Repository | A interface delega as chamadas a clientes de conta, NAVICity e Ollama. O exemplo `6) exemplos_comunicacao/3) MVC e Repository` orienta o limite entre estado e acesso aos dados. |
 | 351–373 | Persistência de segredos e criptografia | Token, identidade de assinatura e credencial da Iris passam pelo cofre. O acesso à conta usa JWT. A cidade verifica assinaturas Ed25519. O compilador escolhe o suporte de plataforma para o cofre web. |
-| 374–401 | Modelagem, persistência relacional e operações assíncronas | SQLite v2 armazena as memórias. A migração preserva IDs antigos, importa dados de preferências uma única vez e recupera falhas com uma transação. A busca parametrizada preserva acentos, ignora maiúsculas e minúsculas e aceita símbolos como texto literal. |
+| 374–401 | Persistência relacional e operações assíncronas | SQLite v3 conserva os IDs e migra cada registro em transação. A busca roda no aplicativo após a abertura do conteúdo. |
 | 402–410 | Sensores, streams e comunicação com a plataforma | O acelerômetro permite sortear uma memória por movimento. A busca BLE anuncia um código temporário. As permissões são solicitadas ao iniciar o recurso e a busca termina ao sair ou atingir o tempo limite. |
 
 O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluetooth com um módulo HC-06. Para o produto, a notificação local virou o lembrete de escrita, o áudio virou leitura de memórias e a comunicação entre dois celulares usa BLE. As notificações remotas via Firebase e o protocolo serial do HC-06 pertencem a outros cenários do curso. O Códice usa seus próprios serviços de contas e cidade.
@@ -102,15 +102,19 @@ A lista de atalhos é uma preferência da instalação. A tela de permissões do
 
 | Origem anterior | Comportamento na primeira abertura |
 | --- | --- |
-| Banco móvel `codice_memorias.db`, versão 1 | Conserva IDs e acrescenta a coluna `busca`, preenchida para os registros existentes. |
+| Bancos v1 e v2 | Preserva IDs e datas, cifra os registros e esvazia as colunas auxiliares antigas. O cofre guarda uma chave por espaço de Diário. |
 | Lista JSON `codice.memorias` | Importa os registros em transação. Compara data, texto e etiquetas com os registros existentes e preserva a quantidade de repetições legítimas. A tabela `migracoes` evita a reimportação. |
 | Perfil e sessão em Android | O identificador de instalação do produto continua `br.edu.ifrn.codice`. A atualização precisa usar a mesma assinatura Android da instalação anterior. |
 | Aplicativo web | O SQLite roda em um worker e usa IndexedDB. Mudar protocolo, domínio, porta ou perfil do navegador muda a origem dos dados. |
 | Preferências de aparência e conversa | Lê o arquivo móvel legado `ajustes.json` quando necessário e passa a gravar em preferências disponíveis nas duas plataformas. |
 
-O banco de memórias é local à instalação e compartilhado pelos perfis usados nela. Isolamento por conta, exportação protegida do diário e persistência da simulação no servidor são decisões de evolução do TCC.
+O [repositório](../aplicativo/lib/funcionalidades/diario/dados/memorias_sqlite.dart) separa visitante e contas por origem da API e usuário. A [proteção](../aplicativo/lib/funcionalidades/diario/dados/protecao_diario.dart) usa AES-GCM de 256 bits e autentica o contexto do Diário. Um verificador impede abrir o arquivo com uma chave diferente. O app recusa a abertura se a chave estiver ausente. A busca decifra os registros e filtra em memória, com custo proporcional ao volume do Diário.
+
+A lista antiga em preferências é removida após a transação de importação. Cópias anteriores do arquivo, exportações e metadados do SQLite exigem proteção própria. A chave local é independente da chave pessoal usada na transferência entre aparelhos.
 
 ## Verificação
+
+Consulte os [resultados da estabilização](ESTABILIZACAO.md) para a rodada mais recente.
 
 Na consolidação, o analisador do Flutter 3.50.2 terminou sem apontamentos. Passaram 40 testes Flutter com o servidor Go ativo e 12 testes Node das duas versões da API de contas. A suíte do Go também passou. No Chromium, a equipe consegue reproduzir o fluxo de criar uma memória, fechar a página, voltar à mesma origem, buscar o registro, editar e excluir. A compilação web de distribuição inclui o worker e o SQLite WASM. O empacotamento do visualizador 3D também reproduziu o arquivo JavaScript distribuído com o app.
 

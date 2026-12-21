@@ -4,6 +4,12 @@ O guia de entrada, o mapa das funcionalidades e os comandos de integração est�
 
 Na abertura, **Conhecer o Códice com Iris** inicia 12 missões. Depois de entrar, **Menu → Guia da Iris** permite retomar o treino e abrir as telas relacionadas. [Ver a tela de boas-vindas](../documentacao/imagens/boas-vindas.webp)
 
+## Atualizar uma instalação
+
+Leia o [marco de estabilização](../documentacao/ESTABILIZACAO.md) antes de migrar. O SQLite v3 depende do cofre seguro. Use uma cópia protegida e guarde a chave separadamente. Uma exportação JSON não substitui a cópia. A missão 8 diferencia as opções de privacidade.
+
+Execute `flutter test test/memorias_sqlite_test.dart test/central_test.dart test/guia_iris_test.dart` para verificar migração, isolamento, horários e acessibilidade do guia. A versão web exige HTTPS ou localhost para persistir as chaves.
+
 ## Rodando no celular
 
 Precisa do Flutter 3.47+ e do Dart 3.13+ (ambiente validado anteriormente com JDK 21). Ative a depuração USB no Android,

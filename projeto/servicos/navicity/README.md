@@ -28,8 +28,15 @@ curl http://$TAILSCALE_IP:8080/saude
 
 A porta 8080 é publicada só no `TAILSCALE_IP`; sem ele, só em `127.0.0.1`.
 `TIME_SCALE` acelera o relógio (padrão 1 = tempo real) e `SEMENTE` fixa a
-aleatoriedade. Sem banco de dados ainda: ao reiniciar, a cidade recomeça e o
-app precisa se registrar de novo.
+aleatoriedade da primeira criação.
+
+## Reinício e continuidade
+
+O binário usa `NAVICITY_DADOS` ou a pasta `dados` do diretório de execução. Uma variável explicitamente vazia mantém o modo temporário. O Compose monta o volume nomeado `cidade` em `/dados`. Preserve o volume entre implantações e use um processo por diretório.
+
+A cada 30 segundos e na saída por SIGTERM ou Ctrl+C, o servidor grava `cidade.json` por substituição de arquivo. O estado inclui relógio, perfis da simulação, chaves públicas, relações, fila de eventos, gerador de números pseudoaleatórios e fatos retidos. As confirmações presenciais em andamento expiram ao reiniciar. Ao ultrapassar 50 mil fatos, a janela é reduzida aos 25 mil mais recentes.
+
+O relógio recomeça no instante salvo. Em caso de interrupção inesperada, eventos posteriores à última gravação podem se perder. Se o arquivo estiver corrompido, preserve a pasta, pare o processo e recupere uma cópia operacional válida antes de tentar novamente. O CRC detecta corrupção acidental. Restrinja o acesso à pasta. [Teste da restauração](internal/cidade/arquivo_test.go)
 
 ## Mapa
 

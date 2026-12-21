@@ -25,6 +25,10 @@ O [histórico de evolução](evolucao.md) mostra como essas partes se conectam. 
 
 O resumo semanal identifica temas recorrentes nos ensinamentos. A pessoa decide se representam hábitos. O treino permite praticar pedidos antes de usar a Conversa. Acionar o relógio, responder por voz e consultar um relato não acrescentam aprendizados.
 
+## Controle dos registros
+
+A pessoa pode consultar uma exportação legível, apagar o Diário local ou remover a cópia do servidor separadamente. O guia apresenta as consequências antes de executar essas ações. A cidade pode retomar a última gravação no servidor. [Limites e validação](ESTABILIZACAO.md)
+
 ## Onde consultar
 
 - [README principal](../../.github/README.md) reúne os recursos disponíveis e a demonstração.

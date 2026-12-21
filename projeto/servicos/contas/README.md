@@ -124,7 +124,8 @@ O perfil da conta continua em `/perfil`. O Diário possui um fluxo separado, aci
 
 | Pedido com JWT | Resultado |
 | --- | --- |
-| GET /continuidade | Versão zero quando não existe cópia, ou versão, data e pacote cifrado da própria conta. |
+| GET /continuidade | Versão zero antes da primeira gravação. Retorna o pacote ativo ou a versão com `removida: true` após exclusão. |
+| DELETE /continuidade | Exige token e corpo JSON com `versao`. Substitui o pacote atual por um marcador de versão incrementada. Devolve 409 se não houver pacote ou a versão mudou. Não exclui o perfil. |
 | PUT /continuidade | Recebe a versão anterior e o pacote em base64. Retorna nova versão e data. Rejeita versão desatualizada com 409 e corpo acima de 4 MiB com 413. |
 
 O aplicativo usa AES-GCM com chave aleatória de 256 bits e autentica também o usuário e o número de versão. A API recebe o pacote cifrado. A chave de recuperação fica com a pessoa. O servidor mantém um arquivo por conta em `CODICE_DADOS`, com substituição por renomeação. O controle de versão foi implementado para um processo Node. Ao hospedar, mantenha a pasta persistente e protegida, com cópias operacionais e transporte HTTPS. Não use dados pessoais em demonstrações.

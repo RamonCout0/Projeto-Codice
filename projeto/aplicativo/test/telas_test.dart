@@ -91,6 +91,9 @@ void main() {
 
     await t.tap(find.text('Cidade').last);
     await t.pumpAndSettle();
+    // A lista monta os lugares conforme entram na área visível.
+    await t.drag(find.text('Praça dos Bipes').first, const Offset(0, -280));
+    await t.pumpAndSettle();
     expect(find.text('Café da Esquina'), findsOneWidget);
 
     await t.tap(find.text('Encontros').last);

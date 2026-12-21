@@ -1,3 +1,5 @@
+import 'package:codice_app/funcionalidades/diario/dados/repositorio_memorias.dart';
+import 'package:codice_app/funcionalidades/diario/modelos/memoria.dart';
 import 'package:codice_app/funcionalidades/diario/estado/estado_codice.dart';
 // Gera capturas de tela do app em PNG, para conferir o visual sem celular.
 //   CAPTURAS=1 flutter test --update-goldens test/capturas/capturas_test.dart
@@ -112,7 +114,7 @@ void main() {
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('saida/${nome}_$sufixo.png'));
     }
 
-    await t.pumpWidget(RaizCodice(cidade: _cidadeFalsa(), criarDiario: _DiarioAdolescente.new));
+    await t.pumpWidget(RaizCodice(cidade: _cidadeFalsa(), criarDiario: () => EstadoCodice(repositorio: _DiarioDemo())));
     await t.pumpAndSettle();
     if (claro) {
       // Liga o tema claro como a pessoa faria: pelo ajuste.
@@ -122,6 +124,23 @@ void main() {
       await t.pumpAndSettle();
     }
     await tirar('01_boas_vindas');
+    await t.tap(find.text('Conhecer o Códice com Iris'));
+    await tirar('iris_inicio');
+    await t.tap(find.byTooltip('Mapa de missões'));
+    await tirar('iris_mapa');
+    await t.scrollUntilVisible(find.text('Acelere o tempo'), 220,
+        scrollable: find.byType(Scrollable).last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Acelere o tempo'));
+    await t.pumpAndSettle();
+    final slider = find.byType(Slider);
+    await t.ensureVisible(slider);
+    await t.pumpAndSettle();
+    await t.dragFrom(t.getRect(slider).centerLeft + const Offset(25, 0),
+        Offset((t.getSize(slider).width - 48) * .7, 0));
+    await tirar('iris_simulador');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
 
     await t.tap(find.text('criar meu NAVI'));
     await t.pumpAndSettle();
@@ -137,6 +156,13 @@ void main() {
       ('Encontros', '07_encontros'),
     ]) {
       await t.tap(find.text(aba).last);
+      if (aba == 'Diário') {
+        await t.pumpAndSettle();
+        expect(find.textContaining('Não foi possível abrir o diário'), findsNothing);
+        await t.enterText(find.byType(EditableText).first,
+            'Eu jogo basquete aos sábados com meus amigos.');
+        t.testTextInput.hide();
+      }
       await tirar(arq);
     }
     await t.tap(find.text('Zeta'));
@@ -151,6 +177,12 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('abrir menu').first);
     await tirar('10_menu');
+    await t.tap(find.text('Privacidade e conta'));
+    await tirar('privacidade');
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('abrir menu').first);
+    await t.pumpAndSettle();
     await t.tap(find.text('Configurações'));
     await tirar('11_configuracoes');
     await t.tap(find.byTooltip('voltar'));
@@ -168,7 +200,12 @@ void main() {
   }, skip: !ligado);
 }
 
-class _DiarioAdolescente extends EstadoCodice {
+// Dados fictícios. A idade é calculada pela mesma regra usada no aplicativo.
+class _DiarioDemo extends Fake implements RepositorioMemorias {
   @override
-  int get idade => EstadoCodice.idadeCidade;
+  Future<List<Memoria>> listar({String busca = ''}) async => [
+    for (var dia = 30; dia > 0; dia--)
+      Memoria('No dia $dia de junho aprendi uma música nova.',
+          {'pessoal', 'música'}, DateTime(2026, 6, dia), id: dia),
+  ].where((m) => m.busca.contains(busca.toLowerCase())).toList();
 }

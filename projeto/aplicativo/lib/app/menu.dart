@@ -1,3 +1,4 @@
+import "missoes_iris.dart";
 import '../funcionalidades/conta/apresentacao/privacidade.dart';
 import 'guia_iris.dart';
 
@@ -150,10 +151,39 @@ class MenuLateral extends StatelessWidget {
             _Item(
               icone: Ic.livroAberto,
               titulo: 'Guia da Iris',
-              subtitulo: 'fases, privacidade e primeiros passos',
+              subtitulo: 'missões, simulador e atalhos',
               onTap: () {
                 Scaffold.of(context).closeDrawer();
-                abrirGuia(context);
+                final estado = context.read<EstadoCodice>();
+                final abas = context.read<NavegacaoAbas>();
+                final nav = Navigator.of(context);
+                abrirGuia(
+                  context,
+                  faltam: estado.faltamParaCidade,
+                  abrir: (destino) {
+                    if (!nav.mounted) return;
+                    switch (destino) {
+                      case Destino.perfil:
+                        nav.pushNamed(Rotas.perfil);
+                      case Destino.privacidade:
+                        nav.push(
+                          MaterialPageRoute(
+                            builder: (_) => const Privacidade(),
+                          ),
+                        );
+                      case Destino.inicio:
+                        abas.irPara(0);
+                      case Destino.conversa:
+                        abas.irPara(1);
+                      case Destino.diario:
+                        abas.irPara(2);
+                      case Destino.cidade:
+                        if (estado.cidadeLiberada) abas.irPara(3);
+                      case Destino.encontros:
+                        if (estado.cidadeLiberada) abas.irPara(4);
+                    }
+                  },
+                );
               },
             ),
             _Item(

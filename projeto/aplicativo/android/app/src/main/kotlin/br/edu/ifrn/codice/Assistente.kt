@@ -67,8 +67,22 @@ class Assistente(private val tela: Activity) : MethodChannel.MethodCallHandler {
                 }
                 "agenda" -> Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
                     .putExtra(CalendarContract.Events.TITLE, texto)
+                    .apply {
+                        call.argument<Number>("inicio")?.toLong()?.let {
+                            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, it)
+                            putExtra(CalendarContract.EXTRA_EVENT_END_TIME, it + 3600000L)
+                        }
+                    }
                 "alarme" -> Intent(AlarmClock.ACTION_SET_ALARM)
                     .putExtra(AlarmClock.EXTRA_MESSAGE, texto)
+                    .apply {
+                        val hora = call.argument<Int>("hora")
+                        val minuto = call.argument<Int>("minuto")
+                        if (hora != null && minuto != null && hora in 0..23 && minuto in 0..59) {
+                            putExtra(AlarmClock.EXTRA_HOUR, hora)
+                            putExtra(AlarmClock.EXTRA_MINUTES, minuto)
+                        }
+                    }
                     .putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                 "nota" -> Intent.createChooser(Intent(Intent.ACTION_SEND)
                     .setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto), "Salvar ou compartilhar")

@@ -13,7 +13,7 @@ String? consultarDiario(String entrada, List<Memoria> memorias) {
     ].join('\n');
   }
   if (comando == '/ajuda')
-    return 'Use /pergunta para uma curiosidade, /aprendi para revisar o que ensinou, /agenda para listar compromissos ou /lembrar seguido de um assunto.';
+    return 'Experimente “como foi minha semana?”, “o que você fez enquanto eu estava fora?”, “modo foco”, “me acorde às 7h” ou “agende treino amanhã às 15h”. Use /rotina para ver temas frequentes, /pergunta para uma curiosidade, /aprendi para revisar o que ensinou, /agenda para listar compromissos ou /lembrar seguido de um assunto.';
   final agenda = comando == '/agenda';
   if (!agenda && comando != '/lembrar' && !comando.startsWith('/lembrar '))
     return null;

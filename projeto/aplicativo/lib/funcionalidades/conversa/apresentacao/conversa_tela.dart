@@ -2,7 +2,9 @@ import '../../navi/dominio/convivencia.dart';
 import '../dados/aprendizado.dart';
 import '../../diario/modelos/memoria.dart';
 import 'acoes_conversa.dart';
-import '../dados/assistente_local.dart';
+import '../dados/central.dart';
+import 'central_tela.dart';
+import 'sessao_voz.dart';
 
 import 'dart:async';
 
@@ -71,8 +73,12 @@ class _ConversaTelaState extends State<ConversaTela> {
       permitidas,
       idade: estado.idade,
       diario: context.read<CidadeNavi>().diario,
-      lugares: estado.cidadeLiberada ? context.read<CidadeNavi>().lugares : const [],
-      encontros: estado.cidadeLiberada ? context.read<CidadeNavi>().encontros : const [],
+      lugares: estado.cidadeLiberada
+          ? context.read<CidadeNavi>().lugares
+          : const [],
+      encontros: estado.cidadeLiberada
+          ? context.read<CidadeNavi>().encontros
+          : const [],
     );
   }
 
@@ -139,13 +145,53 @@ class _ConversaTelaState extends State<ConversaTela> {
     });
   }
 
+  Future<void> _voz() async {
+    if (_campo.text.trim().isNotEmpty) {
+      avisar(context, 'Termine ou apague o rascunho antes de iniciar a voz.');
+      return;
+    }
+    final pedido = await Navigator.of(context, rootNavigator: true)
+        .push<String>(
+          MaterialPageRoute(
+            builder: (_) => SessaoVoz(
+              idade: context.read<EstadoCodice>().idade,
+              processar: (texto) => _processar(texto, voz: true),
+            ),
+          ),
+        );
+    if (!mounted || pedido == null) return;
+    _campo.text = pedido;
+    await _enviar();
+  }
+
   Future<void> _enviar() async {
     final texto = _campo.text.trim();
-    if (texto.isEmpty || _respondendo) return;
+    if (_respondendo || texto.isEmpty) return;
+    final pedido = interpretar(texto, DateTime.now());
+    if (pedido != null) {
+      FocusScope.of(context).unfocus();
+      final aviso = await confirmarPedido(context, pedido, _campo);
+      if (mounted && aviso != null) avisar(context, aviso);
+      return;
+    }
+    await _processar(texto);
+  }
+
+  Future<String?> _processar(String texto, {bool voz = false}) async {
+    if (texto.isEmpty || _respondendo) return null;
     _falando = false;
 
-    final local = consultarDiario(texto, context.read<EstadoCodice>().memorias);
+    final diario = context.read<EstadoCodice>();
+    final local = responderLocal(
+      texto,
+      diario.memorias,
+      diario.cidadeLiberada
+          ? context.read<CidadeNavi>().diario.paginas.firstOrNull
+          : null,
+      DateTime.now(),
+    );
     if (local != null) {
+      if (voz) return local;
       _campo.clear();
       await showDialog<void>(
         context: context,
@@ -160,7 +206,7 @@ class _ConversaTelaState extends State<ConversaTela> {
           ],
         ),
       );
-      return;
+      return null;
     }
     final estado = context.read<EstadoCodice>();
     final versao = estado.revisao;
@@ -176,7 +222,7 @@ class _ConversaTelaState extends State<ConversaTela> {
         context,
         'O servidor mudou. Limpamos a conversa anterior. Revise a mensagem antes de enviar.',
       );
-      return;
+      return null;
     }
     if (opcoes.isNotEmpty || _mensagens.length == 1) {
       final ok = await showDialog<bool>(
@@ -232,7 +278,7 @@ class _ConversaTelaState extends State<ConversaTela> {
           ok != true ||
           estado.revisao != versao ||
           context.read<Ajustes>().enderecoOllama != destino)
-        return;
+        return null;
     }
     _campo.clear();
     _destino = destino;
@@ -255,7 +301,7 @@ class _ConversaTelaState extends State<ConversaTela> {
     final falando = _falarAos(resposta, () => recebeuTudo);
     try {
       await for (final pedaco in gemma.responder(instrucoes, historico)) {
-        if (!mounted) return;
+        if (!mounted) return null;
         // O gemma3:1b às vezes ignora o "sem emojis" do prompt.
         final limpo = pedaco.replaceAll(_emoji, '');
         // O começo da resposta costuma vir com espaços ou quebra de linha.
@@ -272,7 +318,7 @@ class _ConversaTelaState extends State<ConversaTela> {
       _fila = '';
       _mensagens.remove(resposta);
       _mensagens.removeLast();
-      _campo.text = texto;
+      if (!voz) _campo.text = texto;
       _humor = Humor.confusa;
       if (mounted) avisar(context, '$erro', icone: Ic.wifiOff);
     }
@@ -282,6 +328,7 @@ class _ConversaTelaState extends State<ConversaTela> {
         _falando = false;
       });
     }
+    return mounted && _mensagens.contains(resposta) ? resposta.texto : null;
   }
 
   @override
@@ -415,7 +462,7 @@ class _ConversaTelaState extends State<ConversaTela> {
             v,
           ) {
             if (mounted) setState(() => _falando = v);
-          }),
+          }, iniciarVoz: _voz),
         CampoMensagem(
           controle: _campo,
           habilitado: !_respondendo,

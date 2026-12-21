@@ -13,7 +13,14 @@ import '../../diario/estado/estado_codice.dart';
 import '../../diario/modelos/memoria.dart';
 
 class AcoesConversa extends StatefulWidget {
-  const AcoesConversa(this.campo, this.resposta, this.falando, {super.key});
+  const AcoesConversa(
+    this.campo,
+    this.resposta,
+    this.falando, {
+    required this.iniciarVoz,
+    super.key,
+  });
+  final VoidCallback iniciarVoz;
   final TextEditingController campo;
   final String resposta;
   final ValueChanged<bool> falando;
@@ -204,6 +211,17 @@ class _AcoesState extends State<AcoesConversa> with WidgetsBindingObserver {
   Widget build(BuildContext context) => Row(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
+      if (android)
+        IconButton(
+          tooltip: 'Voz em turnos',
+          icon: const Icon(Icons.graphic_eq),
+          onPressed: ocupado
+              ? null
+              : () {
+                  parar();
+                  widget.iniciarVoz();
+                },
+        ),
       if (android)
         IconButton(
           tooltip: 'Ditar em português',

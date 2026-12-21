@@ -1,3 +1,5 @@
+import '../funcionalidades/conversa/dados/central.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../core/temas/cores.dart';
@@ -352,6 +354,7 @@ class _GuiaState extends State<GuiaIris> {
                             child: const Text('Jogar de novo'),
                           ),
                         ] else ...[
+                          if (i == 6) const _Laboratorio(),
                           if (i == 6)
                             ExpansionTile(
                               title: Text(
@@ -545,5 +548,122 @@ class _SimuladorState extends State<_Simulador> {
       ),
       const SizedBox(height: 20),
     ],
+  );
+}
+
+class _Laboratorio extends StatefulWidget {
+  const _Laboratorio();
+  @override
+  State<_Laboratorio> createState() => _LaboratorioState();
+}
+
+class _LaboratorioState extends State<_Laboratorio> {
+  static const exemplos = {
+    'Estudo': 'Modo foco',
+    'Agenda': 'Agende treino amanhã às 16h',
+    'Alarme': 'Me acorde às sete',
+    'Pausa': 'Timer de 10 minutos',
+  };
+  final campo = TextEditingController(text: exemplos['Estudo']);
+  String? resultado;
+  @override
+  void dispose() {
+    campo.dispose();
+    super.dispose();
+  }
+
+  void simular() {
+    final pedido = interpretar(campo.text, DateTime.now());
+    setState(() {
+      resultado = pedido == null
+          ? 'Experimente um dos exemplos acima.'
+          : pedido.acao == 'aviso'
+          ? pedido.texto
+          : pedido.acao == 'pausa'
+          ? 'Pausa de 5 minutos'
+          : [
+              atalhos[pedido.acao]!.$1,
+              if (pedido.resumo.isNotEmpty) pedido.resumo,
+              'Aguardaria sua confirmação.',
+            ].join('\n');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: Cores.bordaRoxa),
+      color: Cores.cartao,
+    ),
+    padding: const EdgeInsets.all(14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Icon(Icons.science_outlined, color: Cores.ciano),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Laboratório da Iris',
+                style: TextStyle(
+                  color: Cores.roxo,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        const Text('Teste um comando. Nada será enviado ou agendado.'),
+        Wrap(
+          spacing: 6,
+          children: [
+            for (final e in exemplos.entries)
+              ActionChip(
+                label: Text(e.key),
+                onPressed: () {
+                  campo.text = e.value;
+                  simular();
+                },
+              ),
+          ],
+        ),
+        TextField(
+          controller: campo,
+          maxLines: 2,
+          minLines: 1,
+          onChanged: (_) => setState(() => resultado = null),
+          decoration: const InputDecoration(labelText: 'Seu pedido'),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.play_arrow),
+          onPressed: simular,
+          label: const Text('Simular pedido'),
+        ),
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+          child: resultado == null
+              ? const SizedBox.shrink()
+              : Semantics(
+                  key: ValueKey(resultado),
+                  liveRegion: true,
+                  child: Text(
+                    resultado!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Cores.roxo,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+        ),
+      ],
+    ),
   );
 }

@@ -128,6 +128,19 @@ void main() {
     await tirar('iris_inicio');
     await t.tap(find.byTooltip('Mapa de missões'));
     await tirar('iris_mapa');
+    await t.scrollUntilVisible(find.text('Missão de foco'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Missão de foco'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Agenda'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Agenda'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Simular pedido'));
+    await tirar('iris_comandos');
+    await t.tap(find.byTooltip('Mapa de missões'));
+    await t.pumpAndSettle();
     await t.scrollUntilVisible(find.text('Acelere o tempo'), 220,
         scrollable: find.byType(Scrollable).last);
     await t.pumpAndSettle();
@@ -179,6 +192,12 @@ void main() {
         t.testTextInput.hide();
       }
       await tirar(arq);
+      if (aba == 'Conversa') {
+        await t.tap(find.byTooltip('Voz em turnos'));
+        await tirar('voz_turnos');
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+      }
     }
     await t.tap(find.text('Zeta'));
     await tirar('08_detalhe_navi');

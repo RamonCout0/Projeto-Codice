@@ -12,11 +12,24 @@ A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos s�
 
 ## Primeiros cinco minutos
 
-1. **Conheça a Iris.** Na abertura, toque em **Conhecer o Códice com Iris**. Os cinco passos explicam o Diário, a conversa, a cidade e a vida adulta. Reabra em **Menu → Guia da Iris**.
+1. **Conheça a Iris.** Na abertura, toque em **Conhecer o Códice com Iris**. São 12 missões interativas, com desafios e dicas para tentar de novo. Reabra em **Menu → Guia da Iris**.
 2. **Entre sem conta.** Escolha **já tenho um códice → entrar sem conta**. Em **Personalidade**, escolha como chamar sua NAVI e configure elemento e traços.
 3. **Experimente os dois tipos de registro.** Salve “Preciso comprar uma bola de basquete” como nota. Depois escreva “Eu jogo basquete aos sábados com amigos” e marque **Ensinar à NAVI**. O Diário contém dois textos e o crescimento registra um aprendizado.
 4. **Confira a diferença.** Na Conversa, use `/lembrar basquete` para consultar os dois registros. Depois, `/aprendi` lista até cinco memórias pessoais e o total de aprendizados distintos. Os comandos locais funcionam sem o Ollama.
 5. **Puxe assunto.** Toque na pergunta do dia na Home para abrir o Diário ou digite `/pergunta` na Conversa. O tema varia com o dia, as etiquetas pessoais e os registros ensinados.
+
+### 🎮 Treine com a Iris
+
+Você pode começar antes de fazer login. Toque numa resposta e leia a dica da Iris. Acertou? Avance para a próxima missão pendente ou use o **mapa** no alto da tela para ir direto ao assunto que interessa. Quando abrir o guia pelo menu do app, você também pode ir da missão concluída à tela correspondente, respeitando os bloqueios por idade.
+
+| Missões | O que você experimenta |
+| --- | --- |
+| 01 a 03 • Primeiro contato | Explore como visitante, conheça a personalidade e aprenda a guardar um hobby como memória. |
+| 04 a 06 • Conversa | Encontre uma nota, escolha o que enviar à IA e revise um ditado antes de falar com a NAVI. |
+| 07 e 08 • Celular | Expanda o catálogo dos 14 atalhos Android. Descubra como proteger o acesso e o que guardar antes de trocar de aparelho. |
+| 09 a 12 • Crescimento | Arraste o simulador até 30 aprendizados para ver a cidade abrir e até 50 para chegar aos 18 anos. Aprenda a conferir um encontro e a mudar a escala do avatar. |
+
+O treino usa situações fictícias. Acertar uma missão não grava ensinamentos, abre permissões ou desbloqueia a cidade real. A etapa atual e as conquistas ficam no aparelho, compartilhadas entre os usuários desse dispositivo, fora da cópia do Diário. Depois das 12 missões, escolha **Ver conquista**. Você pode rever etapas pelo mapa ou selecionar **Jogar de novo** para zerar apenas o treino.
 
 ### Já usava outra versão?
 

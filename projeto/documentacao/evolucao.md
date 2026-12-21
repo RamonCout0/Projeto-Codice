@@ -18,6 +18,7 @@ NAVI que conversa, reage e aparece como uma personagem de verdade.
 | Desenvolvimento por idade | Compare os estilos de descoberta, exploração, amizades, escolhas e autonomia. O perfil configurado permanece disponível. | [Regras](../aplicativo/lib/funcionalidades/navi/dominio/convivencia.dart) |
 | Treino da Iris | Abra a missão 9, mova o simulador e volte à Home. O contador real permanece igual. | [Teste das missões](../aplicativo/test/guia_iris_test.dart) |
 | Crescimento seletivo | Guarde uma anotação comum e depois um texto pessoal. Só o segundo entra na contagem de aprendizados distintos. | [Estado do Diário](../aplicativo/lib/funcionalidades/diario/estado/estado_codice.dart) |
+| Central de pedidos | A missão 7 simula os comandos. A Conversa solicita autorização para os atalhos e resume temas da última semana. | [Testes da central](../aplicativo/test/central_test.dart) |
 | Voz e celular | No Android, revise o ditado, abra Mais opções e escolha um dos 14 atalhos disponíveis conforme suas preferências. | [Catálogo](../aplicativo/lib/app/integracoes.dart) |
 | Privacidade | O bloqueio protege o acesso no Android 11 ou superior. O Diário de visitante fica separado dos bancos de cada conta. | [Painel da conta](../aplicativo/lib/funcionalidades/conta/apresentacao/privacidade.dart) |
 | Continuidade | Uma cópia manual cifrada permite reconstruir os aprendizados em um Diário vazio usando a conta e a chave de recuperação. | [Teste de troca](../aplicativo/tool/verificar_troca.dart) |

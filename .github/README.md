@@ -6,7 +6,7 @@ A NAVI sabe explicar as regras do basquete. Para saber que **você** joga aos s�
 
 **Você decide o que ensinar.** Uma nota pode ficar no Diário sem influenciar a personagem. Quando marca uma lembrança como pessoal, ela passa a contar para o crescimento e pode ser sugerida em conversas.
 
-[Trocar de celular](#levar-sua-navi-para-outro-aparelho) · [Atalhos](#atalhos-do-android) · [Ver as telas](#por-dentro-do-códice) · [Experimentar no Windows](#como-experimentar-no-windows) · [Serviços](#como-ligar-os-serviços-no-powershell) · [Responsabilidades](#responsabilidades) · [Testes](#testes-e-manutenção)
+[Trocar de celular](#levar-sua-navi-para-outro-aparelho) · [Pedidos](#pedidos-em-português) · [Atalhos](#atalhos-do-android) · [Ver as telas](#por-dentro-do-códice) · [Experimentar no Windows](#como-experimentar-no-windows) · [Serviços](#como-ligar-os-serviços-no-powershell) · [Responsabilidades](#responsabilidades) · [Testes](#testes-e-manutenção)
 
 > **[Roteiro do Códice • escopos 1 e 2](../projeto/documentacao/ROTEIRO.md)** reúne a visão original, as entregas em aberto, as decisões de produto e as sugestões da equipe. Esta página descreve a versão atual da branch `main_atualizada`, em desenvolvimento para Android e web.
 
@@ -26,7 +26,7 @@ Você pode começar antes de fazer login. Toque numa resposta e leia a dica da I
 | --- | --- |
 | 01 a 03 • Primeiro contato | Explore como visitante, conheça a personalidade e aprenda a guardar um hobby como memória. |
 | 04 a 06 • Conversa | Encontre uma nota, escolha o que enviar à IA e revise um ditado antes de falar com a NAVI. |
-| 07 e 08 • Celular | Expanda o catálogo dos 14 atalhos Android. Descubra como proteger o acesso e o que guardar antes de trocar de aparelho. |
+| 07 e 08 • Celular | Teste frases no Laboratório da Iris e expanda o catálogo dos 14 atalhos Android. Descubra como proteger o acesso e o que guardar antes de trocar de aparelho. |
 | 09 a 12 • Crescimento | Arraste o simulador até 30 aprendizados para ver a cidade abrir e até 50 para chegar aos 18 anos. Aprenda a conferir um encontro e a mudar a escala do avatar. |
 
 O treino usa situações fictícias. Acertar uma missão não grava ensinamentos, abre permissões ou desbloqueia a cidade real. A etapa atual e as conquistas ficam no aparelho, compartilhadas entre os usuários desse dispositivo, fora da cópia do Diário. Depois das 12 missões, escolha **Ver conquista**. Você pode rever etapas pelo mapa ou selecionar **Jogar de novo** para zerar apenas o treino.
@@ -83,6 +83,29 @@ Em **Privacidade e conta → Atalhos do celular**, escolha quais ações aparece
 
 Cada ação exige um toque. Um aplicativo externo pode ignorar campos preenchidos ou estar ausente. Confira a conclusão nele. O contato escolhido vira texto editável, que pode ser apagado antes de usar. Enviar esse rascunho à IA compartilha o conteúdo com o servidor configurado.
 
+### Pedidos em português
+
+Na aba **Conversa**, escreva ou dite uma frase. Para praticar primeiro, abra **Guia da Iris → Mapa de missões → Missão de foco**. No laboratório, escolha um exemplo ou escreva seu próprio pedido e toque em **Simular pedido**. O treino mostra o resultado sem acionar aplicativos.
+
+| Laboratório da Iris • missão 7 | Voz em turnos • Android |
+| :---: | :---: |
+| <img src="../projeto/documentacao/imagens/iris_comandos.webp" width="275" alt="Prévia de um treino agendado para amanhã no simulador"> | <img src="../projeto/documentacao/imagens/voz_turnos.webp" width="275" alt="Explicação sobre o microfone e botão para iniciar a conversa"> |
+
+| Experimente dizer ou escrever | O que acontece |
+| --- | --- |
+| “NAVI, amanhã tenho prova de matemática às 14:30” | Mostra título e data local. Ao confirmar, abre o calendário com duração inicial de uma hora. Revise e salve no calendário. |
+| “Me acorde às sete” | Propõe a próxima ocorrência no relógio. Se o dia solicitado não coincidir, sugere usar o calendário. |
+| “Timer de 10 minutos” ou “modo foco” | Prepara 10 ou 25 minutos. “Estou muito cansado hoje” oferece uma pausa de cinco minutos. |
+| “Como chegar em Natal?” ou “abrir https://example.org” | Oferece abrir o mapa ou um endereço HTTPS. |
+| “Escolher contato” ou “ligar para (84) 99999-9999” | Abre o seletor de telefone ou o discador. Confira o número antes de ligar. |
+| “Preparar SMS Cheguei!”, “preparar e-mail Reunião” ou “compartilhar nota Lista de livros” | Preenche o texto. Escolha o destinatário e conclua no outro aplicativo. |
+| “Abra a câmera”, “ajustar som” ou “ver bateria” | Abre a câmera, os ajustes ou consulta a carga. |
+| “Como foi minha semana?” ou `/rotina` | Mostra temas de registros pessoais escritos em pelo menos dois dias diferentes entre hoje e os seis dias anteriores. As datas indicam quando você escreveu, sem comprovar que praticou um hábito. |
+| “O que você fez enquanto eu estava fora?” | Lê o último relato disponível da NAVICity. A NAVI não mede sua ausência. |
+| “Minha agenda” ou “o que você aprendeu?” | Consulta os registros do Diário no próprio aparelho. O calendário do Android não é lido. |
+
+**O que sai do aparelho?** Pedidos reconhecidos usam regras locais e seguem as preferências dos atalhos. Para abrir outra aplicação, confirme a prévia. Cancelar preserva o rascunho. O Códice não verifica se o evento foi salvo ou se o alarme foi criado. Frases fora dos formatos reconhecidos podem seguir para a conversa livre no Ollama. Evite digitar informações confidenciais para testar um comando. O ditado e a síntese podem usar serviços de rede do aparelho.
+
 ## Inteligência, memória e voz
 
 | Recurso | O que acontece | O que você controla |
@@ -99,6 +122,7 @@ Na aba **Conversa**, os controles ficam acima do campo de texto. O rascunho pode
 
 | Controle | Como usar |
 | --- | --- |
+| Voz em turnos | Com o rascunho vazio, toque nas ondas sonoras e em **Iniciar conversa**. Revise cada frase e toque em **Enviar e ouvir**. Para uma ação, **Revisar pedido** encerra a sessão e devolve o comando à Conversa. |
 | Microfone | Aceite abrir o reconhecimento de fala em português brasileiro. A transcrição é anexada ao rascunho para revisão. O Android pode usar a rede mesmo com a preferência por reconhecimento local. |
 | Marcador | Guarde um rascunho de pelo menos cinco palavras no Diário. A caixa **Ensinar à NAVI** define se ele conta para o crescimento. Não é preciso enviar ao chat. |
 | Enviar | Envie texto ao modelo ou execute um comando local. Enviar uma mensagem não cria uma memória automaticamente. |
@@ -106,7 +130,7 @@ Na aba **Conversa**, os controles ficam acima do campo de texto. O rascunho pode
 | Mais opções | Escolha um dos [14 atalhos do Android](#atalhos-do-android) habilitados. Confira os dados antes de concluir a ação no aplicativo de destino. |
 | Limpar conversa | Com o teclado recolhido, use o ícone no palco depois de uma conversa. A ação limpa o histórico da tela e preserva o Diário. Não remove dados que já chegaram ao servidor. |
 
-O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em voz alta depende do suporte do dispositivo. A conversa por voz funciona por turnos, com revisão antes do envio e reprodução sob demanda.
+O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em voz alta depende do suporte do dispositivo. Em **Voz em turnos**, a leitura termina antes de o microfone reabrir. Cancele o ditado ou pare a leitura para pausar. Feche a tela para sair. Consultas ao Diário podem ler dados pessoais em voz alta.
 
 ## Por dentro do Códice
 
@@ -123,7 +147,7 @@ O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em vo
 | :---: | :---: | :---: |
 | ![Conversa com o campo de rascunho e controles de voz](../projeto/documentacao/imagens/conversa.webp) | ![Lista de NAVIs conhecidas e busca por proximidade](../projeto/documentacao/imagens/encontros.webp) | ![Resumo do Diário e orientação de acesso para visitantes](../projeto/documentacao/imagens/privacidade.webp) |
 
-As 13 imagens foram geradas pelo [teste de capturas](../projeto/aplicativo/test/capturas/capturas_test.dart) no tema noturno. A cidade e o Diário usam dados fictícios. Na Home, os 30 aprendizados da Frost equivalem a 14 anos. Os 35 do simulador pertencem apenas ao exercício. A tela de privacidade mostra o modo visitante fora do Android. Os controles nativos dependem do aparelho.
+As 15 imagens foram geradas pelo [teste de capturas](../projeto/aplicativo/test/capturas/capturas_test.dart) no tema noturno. A cidade e o Diário usam dados fictícios. Na Home, os 30 aprendizados da Frost equivalem a 14 anos. Os 35 do simulador pertencem apenas ao exercício. A tela de privacidade mostra o modo visitante fora do Android. Os controles nativos dependem do aparelho.
 
 ### Vida da NAVI
 
@@ -343,10 +367,10 @@ O código está organizado pelo que cada parte faz. Para corrigir uma tela, come
 | Resumo da personagem e progresso | [inicio](../projeto/aplicativo/lib/funcionalidades/inicio) | Apresentar a idade, o crescimento e a novidade mais recente. |
 | Aparência e personalidade | [navi](../projeto/aplicativo/lib/funcionalidades/navi) | Perfil, expressões vetoriais, avatar e importação 3D. |
 | Escrita, busca, idade e leitura em voz alta | [diario](../projeto/aplicativo/lib/funcionalidades/diario) | Confirmar lembranças, persistir no SQLite, contar textos pessoais distintos e ler memórias. |
-| Perguntas e respostas | [conversa](../projeto/aplicativo/lib/funcionalidades/conversa) | Distinguir comandos locais de mensagens para o modelo e apresentar a resposta. |
+| Perguntas e respostas | [conversa](../projeto/aplicativo/lib/funcionalidades/conversa) | Interpretar pedidos, montar o resumo semanal, controlar voz e encaminhar a conversa livre ao modelo. |
 | Lugares, GPS e relatos | [navicity no Flutter](../projeto/aplicativo/lib/funcionalidades/navicity) | Consultar o servidor, interpretar fatos e manter as marcações locais do mapa. |
 | Proximidade e amizades | [encontros](../projeto/aplicativo/lib/funcionalidades/encontros) | Buscar NAVIs, tocar saudações, confirmar encontros e exibir apelidos. |
-| Permissões e recursos do Android | [Código nativo](../projeto/aplicativo/android/app/src/main/kotlin/br/edu/ifrn/codice) | Integrar GPS, Bluetooth e notificações ao Flutter. |
+| Permissões e recursos do Android | [Código nativo](../projeto/aplicativo/android/app/src/main/kotlin/br/edu/ifrn/codice) | Integrar reconhecimento de voz, ações externas, GPS, Bluetooth e notificações ao Flutter. |
 | Acesso e preferências | [conta](../projeto/aplicativo/lib/funcionalidades/conta) e [configuracoes](../projeto/aplicativo/lib/funcionalidades/configuracoes) | Gerenciar sessão, temas, lembrete de escrita e endereço do modelo. |
 | Autenticação do usuário | [Servidor de contas](../projeto/servicos/contas) | Validar credenciais, emitir tokens e manter o perfil da conta. |
 | Vida autônoma e relações | [Simulação](../projeto/servicos/navicity/internal/sim), [domínio](../projeto/servicos/navicity/internal/dominio) e [cidade](../projeto/servicos/navicity/internal/cidade) | Avançar o tempo, aplicar regras de afinidade e disponibilizar os fatos de cada personagem. |

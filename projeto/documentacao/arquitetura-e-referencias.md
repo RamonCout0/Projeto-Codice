@@ -71,6 +71,25 @@ O [vocabulário](../aplicativo/lib/funcionalidades/navi/dominio/assuntos.dart) a
 - [Ações da conversa](../aplicativo/lib/funcionalidades/conversa/apresentacao/acoes_conversa.dart) usa síntese de fala do dispositivo. O canal `codice/assistente` abre as interfaces nativas por intenções Android. O app recebe o texto do reconhecimento, sem gravar um arquivo de áudio próprio.
 - [Mapa local](../aplicativo/lib/funcionalidades/navicity/apresentacao/mapa.dart) combina o canal de localização com as leituras de pressão, rotação e campo magnético. A confirmação social usa o serviço de encontros, sem envio das coordenadas.
 
+### Do pedido ao Android
+
+```mermaid
+flowchart TD
+    T["Texto ou transcrição revisada"] --> C{"Pedido reconhecido?"}
+    C -->|Sim| P{"Atalho habilitado?"}
+    P -->|Sim| V["Prévia com confirmação"]
+    V -->|Confirmar| A["Canal Android"]
+    V -->|Cancelar| R["Manter rascunho"]
+    P -->|Não| R
+    C -->|Não| L{"Consulta local?"}
+    L -->|Sim| D["Diário ou último episódio"]
+    L -->|Não| G["Fluxo de conversa com Ollama"]
+```
+
+A [central](../aplicativo/lib/funcionalidades/conversa/dados/central.dart) usa o relógio local e regras de idioma. A missão 7 reutiliza o interpretador e só exibe a prévia. A [confirmação](../aplicativo/lib/funcionalidades/conversa/apresentacao/central_tela.dart) verifica o atalho antes e depois do diálogo. A resposta do modelo não é interpretada como comando.
+
+A [sessão de voz](../aplicativo/lib/funcionalidades/conversa/apresentacao/sessao_voz.dart) aguarda o término da síntese e verifica a rota ativa e o primeiro plano antes de escutar outra frase. O reconhecedor abre uma atividade Android. Ao retornar, o texto aguarda revisão. O resumo de sete dias reutiliza o vocabulário do vínculo e não cria registros persistentes.
+
 ## Conta, bloqueio e continuidade
 
 A tela [Privacidade e conta](../aplicativo/lib/funcionalidades/conta/apresentacao/privacidade.dart) reúne o bloqueio Android, os atalhos e a cópia manual. O [bloqueio](../aplicativo/lib/app/bloqueio.dart) usa o canal nativo `codice/protecao`. A ativação, desativação e abertura protegida pedem autenticação do dispositivo.

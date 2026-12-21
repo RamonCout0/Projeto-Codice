@@ -21,6 +21,10 @@
 
 O [histórico de evolução](evolucao.md) mostra como essas partes se conectam. Para testar sem escrever dados pessoais, abra o simulador da missão 9.
 
+## Assistência cotidiana
+
+O resumo semanal identifica temas recorrentes nos ensinamentos. A pessoa decide se representam hábitos. O treino permite praticar pedidos antes de usar a Conversa. Acionar o relógio, responder por voz e consultar um relato não acrescentam aprendizados.
+
 ## Onde consultar
 
 - [README principal](../../.github/README.md) reúne os recursos disponíveis e a demonstração.

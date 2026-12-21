@@ -95,10 +95,20 @@ O [avatar](lib/funcionalidades/navi/apresentacao/avatar_navi.dart) usa a arte ve
 
 O ponto de entrada é [lib/main.dart](lib/main.dart). As telas e seus dados estão em [lib/funcionalidades](lib/funcionalidades). O código dos serviços de conta e cidade fica em [../servicos](../servicos). A proposta de design e as referências originais estão em [Visão do produto](../documentacao/visao-do-produto.md).
 
+### Testar a central de pedidos
+
+Use `flutter test test/central_test.dart test/guia_iris_test.dart`. Os testes simulam o reconhecimento de voz e a leitura. No aparelho, confira os exemplos do [guia de pedidos](../../.github/README.md#pedidos-em-português).
+
+1. Abra a missão 7, escolha Agenda e simule uma frase. Nenhum aplicativo externo deve abrir.
+2. Em Conversa, envie “modo foco” e cancele. Confira o rascunho. Oculte Foco nas preferências e repita a tentativa.
+3. Limpe o rascunho e abra Voz em turnos. Dite “como foi minha semana?”, revise e ouça. Cancele o segundo ditado. Confira se a sessão pausou.
+4. Teste a volta do reconhecedor com bloqueio ao sair ativo, voz indisponível, conexão interrompida e um aparelho sem aplicativo de calendário.
+
 ### Onde fazer cada alteração
 
 | Tarefa | Comece por | Confira depois |
 | --- | --- | --- |
+| Incluir um formato de pedido | [Central](lib/funcionalidades/conversa/dados/central.dart) e [confirmação](lib/funcionalidades/conversa/apresentacao/central_tela.dart) | Verifique a missão 7, as preferências, a prévia e o cancelamento |
 | Ajustar fases, expressões e páginas | [Convivência](lib/funcionalidades/navi/dominio/convivencia.dart) e [Vida da NAVI](lib/funcionalidades/navi/apresentacao/vida_navi.dart) | Execute `flutter test test/convivencia_test.dart test/telas_test.dart` |
 | Relacionar um termo a um interesse | [Assuntos](lib/funcionalidades/navi/dominio/assuntos.dart) | Revise as sugestões e teste a exclusão de notas comuns |
 | Mudar o texto ou as alternativas de uma missão | [Roteiro da Iris](lib/app/missoes_iris.dart) | [Teste do guia](test/guia_iris_test.dart) |

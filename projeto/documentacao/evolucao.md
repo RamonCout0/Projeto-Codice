@@ -10,6 +10,18 @@ Este documento descreve o que foi adicionado ao app **por conta própria**, fora
 desses enunciados, para aproximar o Códice da ideia original do projeto: uma
 NAVI que conversa, reage e aparece como uma personagem de verdade.
 
+## Do primeiro registro à troca de celular
+
+| Mudança | Como observar | Código ou teste |
+| --- | --- | --- |
+| Treino da Iris | Abra a missão 9, mova o simulador e volte à Home. O contador real permanece igual. | [Teste das missões](../aplicativo/test/guia_iris_test.dart) |
+| Crescimento seletivo | Guarde uma anotação comum e depois um texto pessoal. Só o segundo entra na contagem de aprendizados distintos. | [Estado do Diário](../aplicativo/lib/funcionalidades/diario/estado/estado_codice.dart) |
+| Voz e celular | No Android, revise o ditado, abra Mais opções e escolha um dos 14 atalhos disponíveis conforme suas preferências. | [Catálogo](../aplicativo/lib/app/integracoes.dart) |
+| Privacidade | O bloqueio protege o acesso no Android 11 ou superior. O Diário de visitante fica separado dos bancos de cada conta. | [Painel da conta](../aplicativo/lib/funcionalidades/conta/apresentacao/privacidade.dart) |
+| Continuidade | Uma cópia manual cifrada permite reconstruir os aprendizados em um Diário vazio usando a conta e a chave de recuperação. | [Teste de troca](../aplicativo/tool/verificar_troca.dart) |
+
+O [roteiro](ROTEIRO.md) acompanha o que falta, incluindo ajuda contextual nas telas, sincronização opcional e validação em aparelhos físicos.
+
 ## Resumo
 
 | Recurso | O que faz | Onde está |
@@ -59,10 +71,7 @@ fala da NAVI (cerca de 6 tokens/s). O `gemma3:4b` fica em torno de 7 a 10
 tokens/s: acompanha a fala, mas a primeira resposta pode levar uns 30 s. Para
 apresentar, o `1b` é o mais seguro.
 
-Para não esperar na primeira pergunta, o app **aquece** o Gemma assim que abre:
-manda a personalidade e o diário antes, e o Ollama guarda essa leitura. Ele
-também pede para o modelo ficar carregado por 30 minutos (`keep_alive`). Antes
-de apresentar, vale abrir a aba Conversa uma vez.
+O cliente solicita ao Ollama que mantenha o modelo carregado por 30 minutos após o pedido. A abertura do aplicativo não dispara o envio do Diário. A seleção de lembranças acontece na conversa livre. Os comandos locais funcionam mesmo sem servidor.
 
 ## Personalidade do NAVI
 
@@ -193,8 +202,7 @@ flutter run -d edge
 
 Com `assets/navi_local/modelo.vrm` no lugar, a Frost aparece em 3D na Home
 (corpo inteiro) e na Conversa (busto). Na primeira abertura ela leva alguns
-segundos para carregar; até lá aparece só a barra de progresso. Sem nenhum
-modelo, o palco fica vazio, com um atalho para importar um `.vrm`.
+segundos para carregar; até lá aparece só a barra de progresso. Sem modelo, o app exibe a NAVI vetorial. A importação é opcional.
 
 Para alterar o visualizador 3D (`../ferramentas/navi_3d/src/`), gere o bundle de novo:
 

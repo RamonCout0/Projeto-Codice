@@ -19,6 +19,29 @@ A referência da equipe foi *Desenvolvimento para Dispositivos Móveis com Flutt
 
 O ZIP também reúne exemplos de notificação local/remota, multimídia e Bluetooth com um módulo HC-06. Para o produto, a notificação local virou o lembrete de escrita, o áudio virou leitura de memórias e a comunicação entre dois celulares usa BLE. As notificações remotas via Firebase e o protocolo serial do HC-06 pertencem a outros cenários do curso. O Códice usa seus próprios serviços de contas e cidade.
 
+## Guia da Iris e navegação
+
+A [abertura](../aplicativo/lib/funcionalidades/conta/apresentacao/boas_vindas_tela.dart) oferece o treino antes do login. Pelo [menu](../aplicativo/lib/app/menu.dart), a mesma tela recebe também o número de aprendizados que faltam para a cidade e uma função para abrir o destino. A navegação verifica novamente o desbloqueio antes de mudar para Cidade ou Encontros.
+
+```mermaid
+flowchart TD
+    A["Abertura"] --> G["Guia da Iris"]
+    M["Menu do aplicativo"] --> G
+    Q["12 missões e alternativas"] --> G
+    G --> R{"Acertou?"}
+    R -->|Ainda não| D["Dica e nova tentativa"]
+    D --> G
+    R -->|Sim| P["Marcar missão nas preferências"]
+    P --> F["Avançar ou ver conquista"]
+    P -->|Pelo menu| T{"Destino disponível?"}
+    T -->|Sim| N["Abrir aba ou tela"]
+    T -->|Falta idade| B["Mostrar aprendizados restantes"]
+```
+
+- [Missões](../aplicativo/lib/app/missoes_iris.dart) reúne enunciados, alternativas, dicas e destinos. O catálogo de atalhos vem de [Integrações](../aplicativo/lib/app/integracoes.dart).
+- [Guia](../aplicativo/lib/app/guia_iris.dart) controla o mapa, as animações, as respostas e a retomada. Sem acesso às preferências, o treino segue na sessão atual. O simulador usa um contador temporário de 0 a 50.
+- [Estado do Diário](../aplicativo/lib/funcionalidades/diario/estado/estado_codice.dart) calcula a idade real. Reiniciar o treino preserva as memórias. A administração da Iris na cidade usa uma credencial separada.
+
 ## Percurso de uma memória
 
 | Etapa | O que verificar no código |

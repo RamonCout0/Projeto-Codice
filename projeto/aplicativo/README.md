@@ -2,7 +2,7 @@
 
 O guia de entrada, o mapa das funcionalidades e os comandos de integração estão no [README principal](../../.github/README.md). Abra esta pasta no Android Studio.
 
-Na abertura, Iris apresenta o aplicativo. [Ver a tela de boas-vindas](../documentacao/imagens/boas-vindas.webp)
+Na abertura, **Conhecer o Códice com Iris** inicia 12 missões. Depois de entrar, **Menu → Guia da Iris** permite retomar o treino e abrir as telas relacionadas. [Ver a tela de boas-vindas](../documentacao/imagens/boas-vindas.webp)
 
 ## Rodando no celular
 
@@ -88,10 +88,38 @@ npm install
 npm run build
 ```
 
-No app de desktop do Windows o 3D não aparece. Sem modelo, a NAVI fica vazia
-até você importar um `.vrm` (o app não traz imagem pronta).
+O [avatar](lib/funcionalidades/navi/apresentacao/avatar_navi.dart) usa a arte vetorial quando não há modelo ou a plataforma não oferece suporte a 3D, inclusive no desktop Windows.
 
 
 ## Desenvolvimento
 
 O ponto de entrada é [lib/main.dart](lib/main.dart). As telas e seus dados estão em [lib/funcionalidades](lib/funcionalidades). O código dos serviços de conta e cidade fica em [../servicos](../servicos). A proposta de design e as referências originais estão em [Visão do produto](../documentacao/visao-do-produto.md).
+
+### Onde fazer cada alteração
+
+| Tarefa | Comece por | Confira depois |
+| --- | --- | --- |
+| Mudar o texto ou as alternativas de uma missão | [Roteiro da Iris](lib/app/missoes_iris.dart) | [Teste do guia](test/guia_iris_test.dart) |
+| Alterar animação, mapa ou simulador | [Interface do guia](lib/app/guia_iris.dart) | Texto grande, movimento reduzido e retomada |
+| Abrir uma funcionalidade pelo guia | [Menu](lib/app/menu.dart) | Entrada como visitante e bloqueios da cidade |
+| Adicionar um atalho do celular | [Integrações](lib/app/integracoes.dart) e [Android](android/app/src/main) | Catálogo da missão 7, preferências, cancelamento e ausência do app de destino |
+| Rever a troca de aparelho | [Continuidade](lib/funcionalidades/conta/dados/continuidade.dart) e [API](../servicos/contas/README.md) | Execute `dart tool/verificar_troca.dart` com Node disponível |
+
+O treino guarda o índice atual e as missões concluídas em `iris.missoes.v1`. Ao reordenar missões, planeje a migração dos índices ou uma nova versão da preferência. Confira também os conteúdos especiais das missões 7 e 9. O progresso pertence à instalação e fica fora da cópia da conta.
+
+### Regenerar as prévias
+
+No PowerShell, a partir de `projeto/aplicativo`, use o SDK Flutter com as fontes do Material e execute o teste de capturas. O cenário usa preferências temporárias, 30 memórias fictícias e uma cidade simulada.
+
+```powershell
+flutter test test/guia_iris_test.dart
+$env:CAPTURAS = "1"
+$env:CAPTURAS_TEMA = "noturno"
+try {
+  flutter test --update-goldens test/capturas/capturas_test.dart
+} finally {
+  Remove-Item Env:CAPTURAS, Env:CAPTURAS_TEMA
+}
+```
+
+Os PNGs ficam em `test/capturas/saida/`. Para conferir o tema claro, troque `noturno` por `claro`. A galeria usa WebP com 540 pixels de largura. Confira o enquadramento antes de substituir os arquivos em [imagens](../documentacao/imagens). Os testes de interface não reproduzem diálogos nativos de biometria, microfone ou GPS.

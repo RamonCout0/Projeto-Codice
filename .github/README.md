@@ -31,6 +31,10 @@ Você pode começar antes de fazer login. Toque numa resposta e leia a dica da I
 
 O treino usa situações fictícias. Acertar uma missão não grava ensinamentos, abre permissões ou desbloqueia a cidade real. A etapa atual e as conquistas ficam no aparelho, compartilhadas entre os usuários desse dispositivo, fora da cópia do Diário. Depois das 12 missões, escolha **Ver conquista**. Você pode rever etapas pelo mapa ou selecionar **Jogar de novo** para zerar apenas o treino.
 
+| O primeiro desafio | Mapa de missões | Simulador aos 15 anos |
+| :---: | :---: | :---: |
+| ![Iris explica o treino e oferece duas escolhas](../projeto/documentacao/imagens/iris_inicio.webp) | ![Mapa com progresso e temas das missões](../projeto/documentacao/imagens/iris_mapa.webp) | ![Simulação de 35 aprendizados com acesso à cidade](../projeto/documentacao/imagens/iris_simulador.webp) |
+
 ### Já usava outra versão?
 
 Os textos antigos permanecem no Diário sem conta. Para levá-los à sua conta, siga as instruções de troca de celular abaixo. A idade agora considera somente registros com a etiqueta **pessoal**. Se nenhum estiver marcado, a NAVI volta aos 8 anos. Uma etiqueta antiga com esse nome também conta. Para revisar, abra o contador de memórias e escolha **Opções da memória → Editar → Ensinar à NAVI**. Desmarcar, editar ou excluir pode reduzir a idade e fechar as abas sociais. O recálculo preserva o conteúdo dos outros registros.
@@ -99,7 +103,7 @@ Na aba **Conversa**, os controles ficam acima do campo de texto. O rascunho pode
 | Marcador | Guarde um rascunho de pelo menos cinco palavras no Diário. A caixa **Ensinar à NAVI** define se ele conta para o crescimento. Não é preciso enviar ao chat. |
 | Enviar | Envie texto ao modelo ou execute um comando local. Enviar uma mensagem não cria uma memória automaticamente. |
 | Alto-falante | Ouça ou interrompa a última resposta. A síntese do aparelho usa português brasileiro e ajusta altura e velocidade pela idade. Timbre e qualidade dependem das vozes instaladas. O avatar acompanha o período da fala. |
-| Mais opções | Abra o calendário com o título preenchido, o aplicativo de alarmes com uma descrição ou o compartilhamento de uma nota. Confira os dados e finalize no aplicativo escolhido. |
+| Mais opções | Escolha um dos [14 atalhos do Android](#atalhos-do-android) habilitados. Confira os dados antes de concluir a ação no aplicativo de destino. |
 | Limpar conversa | Com o teclado recolhido, use o ícone no palco depois de uma conversa. A ação limpa o histórico da tela e preserva o Diário. Não remove dados que já chegaram ao servidor. |
 
 O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em voz alta depende do suporte do dispositivo. A conversa por voz funciona por turnos, com revisão antes do envio e reprodução sob demanda.
@@ -115,7 +119,11 @@ O ditado e os atalhos de aplicativos são exclusivos do Android. A leitura em vo
 | <img src="../projeto/documentacao/imagens/boas-vindas.webp" width="270" alt="Iris apresenta o Códice e oferece criação ou acesso"> | <img src="../projeto/documentacao/imagens/10_menu.webp" width="270" alt="Menu com perfil, importação, Iris e configurações"> |
 | Crie sua NAVI ou abra um Códice existente. | Personalize a personagem, importe um modelo ou ajuste os serviços. |
 
-As cinco capturas mostram uma versão anterior do app. Os nomes e acontecimentos da cidade são demonstrativos. Os novos controles de GPS e confirmação presencial ainda não aparecem nelas.
+| Conversa | Encontros | Privacidade e conta |
+| :---: | :---: | :---: |
+| ![Conversa com o campo de rascunho e controles de voz](../projeto/documentacao/imagens/conversa.webp) | ![Lista de NAVIs conhecidas e busca por proximidade](../projeto/documentacao/imagens/encontros.webp) | ![Resumo do Diário e orientação de acesso para visitantes](../projeto/documentacao/imagens/privacidade.webp) |
+
+As 11 imagens foram geradas pelo [teste de capturas](../projeto/aplicativo/test/capturas/capturas_test.dart) no tema noturno. A cidade e o Diário usam dados fictícios. Na Home, os 30 aprendizados da Frost equivalem a 14 anos. Os 35 do simulador pertencem apenas ao exercício. A tela de privacidade mostra o modo visitante fora do Android. Os controles nativos dependem do aparelho.
 
 ### As expressões da NAVI
 
@@ -332,10 +340,10 @@ Esta é a **`main_atualizada`**, a base de desenvolvimento do TCC. Ela reúne o 
 | Pasta | Responsabilidade |
 | --- | --- |
 | [Aplicativo Flutter](../projeto/aplicativo) | Código, testes, assets e projetos de plataforma Android e web. |
-| [Inicialização e navegação](../projeto/aplicativo/lib/app) | Montagem do app, provedores, rotas e navegação independente por aba. |
+| [Inicialização e navegação](../projeto/aplicativo/lib/app) | Provedores, rotas, abas, guia da Iris, bloqueio e catálogo de atalhos. |
 | [Código compartilhado](../projeto/aplicativo/lib/core) | Tema, componentes usados em várias telas e armazenamento de credenciais. |
 | [Funcionalidades](../projeto/aplicativo/lib/funcionalidades) | Início, Diário, conversa, NAVI, cidade, encontros, conta e configurações. Cada pasta reúne o código daquele recurso. |
-| [Serviço de contas](../projeto/servicos/contas) | API Node de cadastro, login, sessão e perfil. |
+| [Serviço de contas](../projeto/servicos/contas) | API Node de cadastro, login, sessão, perfil e cópia protegida por conta. |
 | [Servidor da NAVICity](../projeto/servicos/navicity) | Simulação em Go, API da cidade, administração da Iris e servidor do app web. |
 | [Ferramentas](../projeto/ferramentas) | Geração da arte vetorial e código JavaScript do visualizador 3D. |
 | [Documentação do projeto](../projeto/documentacao) | Decisões, rastreabilidade do e-book, histórico técnico e imagens do app. |
@@ -359,7 +367,11 @@ flowchart TD
     UI["Telas Flutter"] --> P["Estado com Provider"]
     P --> D["Repositório do Diário"]
     D --> DB["SQLite local"]
+    UI --> I["Treino da Iris"]
+    I --> L["Preferências da instalação"]
     P --> A["Contas em Node.js"]
+    D -->|Cópia manual| B["Cifragem no aplicativo"]
+    B -->|Pacote protegido| A
     P --> C["NAVICity em Go"]
     P --> O["Ollama e Gemma"]
     UI --> H["Sensores e canais Android"]
@@ -369,6 +381,7 @@ flowchart TD
 | Componente | Contrato principal | Quando é necessário |
 | --- | --- | --- |
 | [Contas](../projeto/servicos/contas/servidor.mjs) | `POST /auth/registro`, `POST /auth/login`, `GET /perfil` e `PUT /perfil` | Cadastro, autenticação JWT e perfil da conta. A API deriva o hash da senha com scrypt e sal aleatório. |
+| [Continuidade](../projeto/servicos/contas/README.md) | `GET /continuidade` e `PUT /continuidade` | Recuperar ou atualizar a cópia cifrada da conta. A chave é guardada pela pessoa. |
 | [Cliente da cidade](../projeto/aplicativo/lib/funcionalidades/navicity/dados/api_navicity.dart) | `POST /navis`, `GET /cidade`, `GET /fatos?desde=N` | Identidade da NAVI e histórico com assinatura Ed25519. O servidor verifica o horário da requisição. |
 | [API de encontros](../projeto/servicos/navicity/internal/api/api.go) | `POST /encontros/{par}/{lado}` | Duas confirmações assinadas vinculam a interação presencial à simulação. |
 | [Administração](../projeto/servicos/navicity/README.md) | `GET /saude` e `GET/PUT /gm/iris` | Saúde pública do serviço. A configuração da Iris exige um token separado. |
@@ -377,7 +390,7 @@ flowchart TD
 
 ## Testes e manutenção
 
-**O que foi verificado nesta entrega:** análise estática de `lib`, `test` e `tool`, 18 verificações Dart sem rede, testes de integridade da cópia, troca simulada com 50 registros e servidor local, testes dos serviços Go e Node e montagem do APK de depuração. A montagem não comprova o comportamento em aparelhos reais. Consulte a [matriz de validação](../projeto/documentacao/ROTEIRO.md#validação-antes-de-publicar).
+**Verificações registradas no projeto** • análise estática de `lib`, `test` e `tool`, 18 verificações Dart sem rede, testes de integridade da cópia, troca simulada com 50 registros e servidor local, testes dos serviços Go e Node e montagem do APK de depuração. A montagem não comprova o comportamento em aparelhos reais. Consulte a [matriz de validação](../projeto/documentacao/ROTEIRO.md#validação-antes-de-publicar).
 
 Para repetir as verificações a partir da raiz, execute
 
@@ -391,6 +404,8 @@ flutter test
 flutter build apk --debug
 flutter build web --release --no-web-resources-cdn
 ```
+
+O [teste do guia](../projeto/aplicativo/test/guia_iris_test.dart) percorre as 12 missões, testa retomada e reinício e abre o mapa com texto ampliado em tela pequena. As [instruções do app](../projeto/aplicativo/README.md#regenerar-as-prévias) permitem reproduzir as capturas.
 
 A suíte cobre a lógica de progressão, a migração de um banco real v1, a reabertura do SQLite, o CRUD, a busca, a navegação e clientes HTTP. A documentação técnica explica como executar os testes que dependem de uma NAVICity ativa e como regenerar os recursos da versão web. [Arquitetura e verificação](../projeto/documentacao/arquitetura-e-referencias.md)
 
